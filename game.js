@@ -1166,12 +1166,16 @@
     var it = TK_BY[o.k];
     el.classList.add("pop");
     if (!it.bottom) return;
-    el.style.transition = "none"; el.style.top = "46%"; el.style.zIndex = 250;
+    /* start just above the tray (or the selection bar), so she sees it arrive */
+    var tank = $("#tank"), tray = $("#tkTray") || $(".tk-selbar"), th = tank ? tank.getBoundingClientRect() : null, top = 46;
+    if (th && tray) top = Math.max(18, Math.min(46, (tray.getBoundingClientRect().top - th.top) / th.height * 100 - 3));
+    el.classList.add("sinking");
+    el.style.transition = "none"; el.style.top = top.toFixed(1) + "%"; el.style.zIndex = 250;
     void el.offsetWidth;
     setTimeout(function () {
       el.style.transition = "top 2.4s cubic-bezier(.45,.05,.55,1)"; el.style.top = o.y + "%";
-      setTimeout(function () { el.style.transition = ""; el.style.zIndex = Math.round(o.y); }, 2500);
-    }, 700);
+      setTimeout(function () { el.style.transition = ""; el.style.zIndex = Math.round(o.y); el.classList.remove("sinking"); }, 2500);
+    }, 900);
   }
   function tankSay(it) { ++sayTok; var w = wordById(it.id); if (w) sayBg(w); else sayBgText(it.bg); }
   function tankSeed(i) { return ((i * 7919) % 97) / 97; }
@@ -1261,7 +1265,7 @@
     var dt = TKA.last ? Math.min(0.1, (now - TKA.last) / 1000) : 0; TKA.last = now;
     var items = tankData().items;
     Array.prototype.forEach.call(document.querySelectorAll(".tk-thing.mv-swim, .tk-thing.mv-crawl, .tk-thing.mv-float"), function (el) {
-      var o = items[+el.dataset.i]; if (!o) return;
+      var o = items[+el.dataset.i]; if (!o || el.classList.contains("sinking")) return;
       var it = TK_BY[o.k], mv = it.move, st = TKA.st.get(o);
       if (!st) { st = { x: o.x, y: o.y, v: 0, face: 1, t: Math.random() * 10 }; tankPick(st, mv, o); TKA.st.set(o, st); }
       if (el.classList.contains("dragging") || st.dragged) { st.x = o.x; st.y = o.y; st.dragged = el.classList.contains("dragging"); if (!st.dragged) tankPick(st, mv, o); return; }
