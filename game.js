@@ -1156,8 +1156,22 @@
   }
   function tankNew(it) {
     var x = 12 + Math.random() * 76;
-    var y = it.bottom ? 90 + Math.random() * 6 : 18 + Math.random() * 50;
+    var y = it.bottom ? 90 + Math.random() * 6 : 16 + Math.random() * 22;
     return { k: it.id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, f: 0 };
+  }
+  /* A new thing shows above the tray. A heavy thing (it stands on the sand) then sinks to the bottom. */
+  function tankDrop(i) {
+    var el = document.querySelector('.tk-thing[data-i="' + i + '"]'), o = tankData().items[i];
+    if (!el || !o) return;
+    var it = TK_BY[o.k];
+    el.classList.add("pop");
+    if (!it.bottom) return;
+    el.style.transition = "none"; el.style.top = "46%"; el.style.zIndex = 250;
+    void el.offsetWidth;
+    setTimeout(function () {
+      el.style.transition = "top 2.4s cubic-bezier(.45,.05,.55,1)"; el.style.top = o.y + "%";
+      setTimeout(function () { el.style.transition = ""; el.style.zIndex = Math.round(o.y); }, 2500);
+    }, 700);
   }
   function tankSay(it) { ++sayTok; var w = wordById(it.id); if (w) sayBg(w); else sayBgText(it.bg); }
   function tankSeed(i) { return ((i * 7919) % 97) / 97; }
@@ -1561,7 +1575,7 @@
       if (!it || t.items.length >= TK.max) return;
       if (t.box[it.id]) { t.box[it.id]--; if (!t.box[it.id]) delete t.box[it.id]; }
       else if (!isUnlimited()) { if (S.coins < it.price) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; } S.coins -= it.price; }
-      t.items.push(tankNew(it)); TKV.sel = t.items.length - 1; save(); tankRedraw(); tankSay(it);
+      t.items.push(tankNew(it)); TKV.sel = t.items.length - 1; save(); tankRedraw(); tankSay(it); tankDrop(TKV.sel);
     },
     tankAway: function () {
       var t = tankData(), o = t.items[TKV.sel]; if (!o) return;
