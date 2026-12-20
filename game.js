@@ -189,7 +189,7 @@
     coin: function () { tone(988, 0, 0.09, "square", 0.08); tone(1319, 0.08, 0.3, "square", 0.08); },
     wrong: function () { tone(300, 0, 0.18, "sine", 0.14); tone(240, 0.14, 0.28, "sine", 0.12); },
     tap: function () { /* no sound: Nikolay asked for silent taps (2026-12-19) */ },
-    buy: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.07, 0.2, "triangle", 0.14); }); },
+    buy: function () { /* no sound: Nikolay asked for no sound when buying (2026-12-20) */ },
     win: function () { return Music.finale(); },
     round: function () { return Music.sting(); }
   };
