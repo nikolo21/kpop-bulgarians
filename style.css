@@ -516,3 +516,15 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 .letter-pad .btn.small { min-height: 50px; padding: 0; font-size: 1.15rem; border-width: 3px; box-shadow: 0 4px 0 var(--ink); }
 .letter-pad .lp-space { grid-column: span 3; font-size: .95rem; }
 .dress .letter-pad, .shop .letter-pad { grid-column: 1 / -1; }
+
+/* Tablet: bigger pictures when the child picks one of four (Nikolay, 2026-12-20) */
+@media (min-width: 700px) and (min-height: 600px) {
+  .opts { max-width: min(1120px, 96vw); gap: 20px; }
+  .opt { min-height: 0; padding: 12px; }
+  .opt .pic { font-size: clamp(5rem, 17vmin, 9rem); }
+  .opt .pic.scene, .opt .pic.art { font-size: clamp(3rem, 11vmin, 6rem); }
+  .opt .pic.scene.s3 { font-size: clamp(2.4rem, 8.5vmin, 4.6rem); }
+}
+@media (min-width: 700px) and (min-height: 600px) and (max-aspect-ratio: 1/1) {
+  .opts { max-width: min(760px, 94vw); }
+}
