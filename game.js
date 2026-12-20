@@ -169,7 +169,8 @@
     if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("has-img")) t.parentNode.classList.add("noimg");
   }, true);
   function wordline(w) {
-    return '<div class="wordline sticker reveal"><b class="bgw" lang="bg">' + esc(w.bg) + "</b>" + (w.tr ? '<span class="tr">' + esc(w.tr) + "</span>" : "") + '<span class="enw">' + esc(w.en) + "</span></div>";
+    /* English first (the girls read English), then Bulgarian; no phonetic text (Nikolay, 2026-12-20) */
+    return '<div class="wordline sticker reveal"><b class="enw">' + esc(w.en) + '</b><span class="bgw" lang="bg">' + esc(w.bg) + "</span></div>";
   }
 
   /* ---------- sound engine ----------
@@ -893,7 +894,7 @@
     app.innerHTML = bar("", { noHome: true }) + '<main class="home">' +
       '<button class="home-stage" data-act="dress" aria-label="Dress up"><div class="doll-frame">' + Doll.render(d, S.worn) + "</div></button>" +
       '<section class="home-side"><h1 class="logo">' + logoSVG() + '</h1>' +
-      '<p class="hello"><button class="speaker sm" data-act="hello" aria-label="Hear hello in Bulgarian">' + ICON_SPK + '</button><span><span lang="bg">Здравей, ' + esc(S.name) + "!</span><small>Hello!</small></span></p>" +
+      '<p class="hello"><button class="speaker sm" data-act="hello" aria-label="Hear hello in Bulgarian">' + ICON_SPK + '</button><span><span>Hello, ' + esc(S.name) + '!</span><small lang="bg">Здравей!</small></span></p>' +
       streakHTML() +
       '<button class="btn pink" data-act="topics">▶ Play<small lang="bg">Играй</small></button>' +
       '<button class="btn mint" data-act="dress">👗 Dress up</button>' +
@@ -1045,7 +1046,7 @@
     if (ok) { s.right++; s.box = Math.min(4, s.box + 1); } else { s.wrong++; s.box = 0; }
     save();
   }
-  function textIfSilent(w) { return canSay(w) ? "" : '<span class="bgtxt" lang="bg">' + esc(w.bg) + (w.tr ? " · " + esc(w.tr) : "") + "</span>"; }
+  function textIfSilent(w) { return canSay(w) ? "" : '<span class="bgtxt" lang="bg">' + esc(w.bg) + "</span>"; }
 
   function renderStep() {
     var step = L.steps[L.i], w = step.w, h = "";
@@ -1053,15 +1054,14 @@
     if (step.t === "intro") {
       var kindTag = isPhrase(w) ? (stageTopic(w.topic).kind === "sentences" ? "New sentence" : "New phrase") : "New word";
       h = '<div class="card-intro sticker"><span class="tag">' + kindTag + "</span>" + pic(w, "xl") +
-        '<div class="wordline" style="padding:0"><b class="bgw" lang="bg">' + esc(w.bg) + "</b>" +
-        (w.tr ? '<span class="tr">' + esc(w.tr) + "</span>" : "") + '<span class="enw">' + esc(w.en) + "</span></div>" +
+        '<div class="wordline" style="padding:0"><b class="enw">' + esc(w.en) + '</b><span class="bgw" lang="bg">' + esc(w.bg) + "</span></div>" +
         '<button class="speaker" data-act="say" aria-label="Hear the word">' + ICON_SPK + "</button>" +
         (isPhrase(w) ? '<div class="tiles mini">' + w.parts.map(function (id) { return tileHTML(wordById(id), 'data-act="hearTile" data-id="' + esc(id) + '"'); }).join("") + '</div><p class="tip">Tap a picture to hear one word.</p>' : "") +
         "</div>" + '<div class="next-row"><button class="btn next" data-act="next">Next ▶</button></div>';
     } else if (step.t === "listen") {
       R.opts = shuffle([w].concat(distract(w, 3)));
       h = '<p class="ask">Listen. Tap the picture.</p><button class="speaker huge" data-act="say" aria-label="Hear the word again">' + ICON_SPK + "</button>" +
-        '<div id="hint">' + (canSay(w) ? "" : '<div class="hint sticker"><b class="bgw" lang="bg">' + esc(w.bg) + "</b> " + esc(w.tr || "") + "</div>") + "</div>" +
+        '<div id="hint">' + (canSay(w) ? "" : '<div class="hint sticker"><b class="bgw" lang="bg">' + esc(w.bg) + "</b></div>") + "</div>" +
         '<div class="opts n' + R.opts.length + '">' + R.opts.map(function (o) { return '<button class="opt sticker" data-act="pick" data-id="' + esc(o.id) + '" aria-label="picture">' + pic(o) + "</button>"; }).join("") + "</div>" +
         '<div class="next-row" id="nextRow"></div>';
     } else if (step.t === "choose") {
@@ -1169,7 +1169,7 @@
   }
   function renderFinish() {
     app.innerHTML = bar("") + '<main class="finish"><div class="doll-frame dance">' + Doll.render(doll(), S.worn) + "</div>" +
-      '<section class="finish-side"><h1 lang="bg">Браво!</h1><p>Well done! You finished the lesson.</p>' +
+      '<section class="finish-side"><h1>Well done!</h1><p><span lang="bg">Браво!</span> You finished the lesson.</p>' +
       '<p><span class="coin"></span> You got ' + (L ? L.earned : 5) + " coins. 5 are a bonus.</p>" + streakHTML() +
       (L && L.stageNew && STAGES[L.stageNew - 1].char ? '<p class="pet-new">🎉 Stage ' + L.stageNew + " (" + esc(STAGES[L.stageNew - 1].en) + ") is open! You have a new star: " + esc(stageCharName(L.stageNew)) + ".</p>" +
         '<button class="btn pink" data-act="meetChar" data-id="' + STAGES[L.stageNew - 1].char + '">⭐ Meet ' + esc(stageCharName(L.stageNew)) + "</button>" : "") +
@@ -1613,7 +1613,7 @@
     var learnt = seen.filter(function (w) { return S.words[w.id].box >= 3; });
     var practise = seen.filter(function (w) { return S.words[w.id].box === 0; });
     var learning = seen.filter(function (w) { var b = S.words[w.id].box; return b > 0 && b < 3; });
-    var chip = function (cls) { return function (w) { return '<span class="chip ' + cls + '"><span lang="bg">' + esc(w.bg) + "</span> · " + esc(w.en) + "</span>"; }; };
+    var chip = function (cls) { return function (w) { return '<span class="chip ' + cls + '">' + esc(w.en) + ' · <span lang="bg">' + esc(w.bg) + "</span></span>"; }; };
     var nRec = Clips.count();
     var whoRow = (APP ? '<section class="panel sticker">' : '<section class="panel sticker"><h2>Child</h2><div class="row">' + KIDS.map(function (p) {
       return '<button class="btn small ' + (G.players[p.id] === S ? "pink" : "white") + '" data-act="parentWho" data-id="' + p.id + '">' + esc(p.name) + "</button>";
@@ -1637,11 +1637,11 @@
       '<section class="panel sticker"><h2>Where the game saves</h2><p>' + esc(Sync.label()) + "</p>" + backupHTML() + "</section>" +
 
       (APP ? "" : '<section class="panel sticker"><h2>Add a word</h2><div class="form">' +
-      '<label>Bulgarian<input class="field" id="nwBg" lang="bg" autocomplete="off"></label><label>How to say it (optional)<input class="field" id="nwTr" autocomplete="off"></label>' +
+      '<label>Bulgarian<input class="field" id="nwBg" lang="bg" autocomplete="off"></label>' +
       '<label>English<input class="field" id="nwEn" autocomplete="off"></label><label>Emoji picture<input class="field" id="nwPic" maxlength="8" autocomplete="off" placeholder="🌞"></label>' +
       '<label>Or a picture file<input type="file" id="nwImg" accept="image/*"></label></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn small mint" data-act="addWord">Add the word</button><span class="msg" id="nwMsg">' + esc(P.msg || "") + "</span></div>" +
-      (G.custom.length ? '<p>Your words are in the topic "My words".</p><div class="chips">' + G.custom.map(function (w) { return '<span class="chip">' + esc(w.bg) + " · " + esc(w.en) + ' <button class="btn small white" style="min-height:32px;padding:0 8px;box-shadow:none;border-width:2px" data-act="delWord" data-id="' + esc(w.id) + '">Remove</button></span>'; }).join("") + "</div>" : "") + "</section>") +
+      (G.custom.length ? '<p>Your words are in the topic "My words".</p><div class="chips">' + G.custom.map(function (w) { return '<span class="chip">' + esc(w.en) + " · " + esc(w.bg) + ' <button class="btn small white" style="min-height:32px;padding:0 8px;box-shadow:none;border-width:2px" data-act="delWord" data-id="' + esc(w.id) + '">Remove</button></span>'; }).join("") + "</div>" : "") + "</section>") +
 
       '<section class="panel sticker"><h2>Doll for ' + esc(S.name) + '</h2><div class="form">' +
       '<label>Star<select class="field" id="pDoll">' + (S.doll ? "" : '<option value="" selected>Not chosen yet (she chooses at the start)</option>') +
@@ -1961,7 +1961,7 @@
     },
     resetCancel: function () { P.resetArmed = false; renderParent(); },
     addWord: function () {
-      var bg = $("#nwBg").value.trim(), en = $("#nwEn").value.trim(), tr = $("#nwTr").value.trim(), em = $("#nwPic").value.trim();
+      var bg = $("#nwBg").value.trim(), en = $("#nwEn").value.trim(), tr = "", em = $("#nwPic").value.trim();
       var imgF = $("#nwImg").files[0], msg = $("#nwMsg");
       if (!bg || !en) { msg.textContent = "Type the Bulgarian word and the English word."; return; }
       if (!em && !imgF) { msg.textContent = "Add an emoji or a picture file."; return; }
@@ -2045,7 +2045,7 @@
     var topics = studioTopics(), t = topics.filter(function (x) { return x.id === P.topic; })[0] || topics[0], ws = studioWords(t.id), clips = P.batch;
     var rows = ws.map(function (w, i) {
       var c = clips && clips[i];
-      return '<li class="st-row' + (c || Clips.has(w.id) ? "" : " st-miss") + '"><span class="st-n">' + (i + 1) + "</span>" + pic(w, "st-pic") + '<span class="st-word"><b lang="bg">' + esc(w.bg) + "</b><i>" + esc(w.tr || "") + " · " + esc(w.en) + "</i></span>" +
+      return '<li class="st-row' + (c || Clips.has(w.id) ? "" : " st-miss") + '"><span class="st-n">' + (i + 1) + "</span>" + pic(w, "st-pic") + '<span class="st-word"><b>' + esc(w.en) + '</b><i lang="bg">' + esc(w.bg) + "</i></span>" +
         '<span class="st-acts">' + (c ? '<button class="btn small mint" data-act="stPlayNew" data-i="' + i + '">▶ New</button><button class="btn small white" data-act="stDrop" data-i="' + i + '" aria-label="Remove this part">✕</button>'
           : (Clips.has(w.id) ? '<button class="btn small" data-act="stPlaySaved" data-id="' + esc(w.id) + '">▶ Saved</button><button class="btn small white" data-act="stDel" data-id="' + esc(w.id) + '" aria-label="Remove the recording">🗑</button>' : '<span class="chip">Computer voice</span>') +
             '<label class="btn small white st-one">One file<input type="file" class="oneFile" data-id="' + esc(w.id) + '" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label>') + "</span></li>";
