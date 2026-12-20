@@ -795,7 +795,7 @@
   function renderMake() {
     app.innerHTML = '<main class="pick"><h1 class="logo who-logo">' + logoSVG() + '</h1><h1>Hello! What is your name?</h1>' +
       '<form class="pick-form make-form" data-form="make"><input class="field" id="makeName" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Type your name" aria-label="Your name">' +
-      '<button class="btn pink" type="submit">Next ▶</button></form>' + GROWN_BTN + "</main>";
+      '<button class="btn pink" type="button" data-act="makeOk">Next ▶</button></form>' + GROWN_BTN + "</main>";
   }
   function makeProfile() {
     var i = $("#makeName"), name = i ? i.value.trim().replace(/\s+/g, " ").slice(0, 14) : "";
@@ -1520,7 +1520,7 @@
     openModal('<form class="gate" data-form="gate"><h2>Grown-ups only</h2><p class="gate-q">' + gateQ.a + ' × ' + gateQ.b + ' = ?</p>' +
       '<input class="field" id="gateIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Answer">' +
       (msg ? '<p class="msg">' + esc(msg) + "</p>" : "") +
-      '<div class="row"><button class="btn small mint" type="submit">OK</button><button class="btn small white" type="button" data-act="closeModal">Cancel</button></div></form>');
+      '<div class="row"><button class="btn small mint" type="button" data-act="gateOk">OK</button><button class="btn small white" type="button" data-act="closeModal">Cancel</button></div></form>');
     var i = $("#gateIn"); if (i) i.focus();
   }
   function checkGate() {
@@ -1862,6 +1862,8 @@
     backupYes: function () { loadBackup(); },
     backupNo: function () { P.restore = null; P.bkMsg = ""; renderParent(); },
     gate: function () { newGateQ(); drawGate(); },
+    gateOk: function () { checkGate(); },
+    makeOk: function () { makeProfile(); },
 
     testCoin: function () { var m = G.mute; G.mute = false; sfx.coin(); G.mute = m; },
     testDevice: function () {
@@ -2050,6 +2052,10 @@
     document.addEventListener("keydown", function (e) {
       var t = e.target;
       if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && t.dataset.act) { e.preventDefault(); t.click(); }
+      /* Enter in a text box: do not rely on a form submit (a sandboxed frame can block it, 2026-12-20) */
+      if (e.key === "Enter" && t.id === "gateIn") { e.preventDefault(); checkGate(); }
+      if (e.key === "Enter" && t.id === "makeName") { e.preventDefault(); makeProfile(); }
+      if (e.key === "Enter" && t.id === "petName") { e.preventDefault(); ACT.petName(); }
     });
 
     loadVoices();
