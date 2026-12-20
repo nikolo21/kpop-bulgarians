@@ -433,6 +433,15 @@
       return s;
     }]
   ];
+  /* Travel stages (2026-12-20, Nikolay): drawn backdrops in stagepics.js (STAGE_PICS), with a soft floor under the star */
+  [["stage-london", "London", 35], ["stage-srilanka", "Sri Lanka", 35], ["stage-safari", "Safari", 40],
+   ["stage-greece", "Greek sea", 35], ["stage-ski", "Ski Bulgaria", 40], ["stage-lithuania", "Lithuania garden", 35]].forEach(function (t) {
+    MORE_STAGES.push([t[0], t[1], t[2], function () {
+      var src = (window.STAGE_PICS || {})[t[0]];
+      return (src ? '<image href="' + src + '" x="0" y="0" width="300" height="460" preserveAspectRatio="xMidYMid slice"/>' : '<rect width="300" height="460" fill="#8fd3ff"/>') +
+        '<ellipse cx="150" cy="420" rx="92" ry="15" fill="#2a1746" opacity=".18"/>';
+    }]);
+  });
   MORE_STAGES.forEach(function (m) { ITEMS.push({ id: m[0], slot: "stage", name: m[1], price: m[2], draw: function () { return { stage: m[3]() }; } }); });
 
   /* ---------- More accessories ---------- */
