@@ -483,7 +483,7 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 @keyframes tkBubble { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(10px, -55vh); } 100% { transform: translate(-6px, -110vh); opacity: .2; } }
 .tk-top { z-index: 400; position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 10px; pointer-events: none; }
 .tk-top > * { pointer-events: auto; }
-.tk-title { flex: 1; font-family: var(--display); color: #fff; font-size: clamp(1rem, 2.6vw, 1.6rem); text-shadow: 0 3px 0 var(--ink); pointer-events: none; }
+.tk-title { flex: 0 1 auto; margin-right: auto; font-family: var(--display); color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 40px; box-shadow: 0 5px 0 var(--ink); padding: 8px 18px; font-size: clamp(1rem, 2.4vw, 1.4rem); white-space: nowrap; pointer-events: none; }
 .tk-selbar { z-index: 400; position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border: 4px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--ink); max-width: calc(100% - 20px); }
 .tk-selbar b { padding: 0 6px; }
 .tk-tray { position: absolute; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); max-height: 46vh; display: flex; flex-direction: column; gap: 8px; padding: 10px; z-index: 400; }
@@ -500,4 +500,4 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 @keyframes tkShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .tk-note { margin: 0; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .tk-move, .tk-thing img, .tk-bubbles i { animation: none !important; } }
-@media (max-width: 520px) { .tk-selbar { left: 10px; right: 10px; transform: none; max-width: none; } .tk-title { font-size: .95rem; } }
+@media (max-width: 520px) { .tk-selbar { left: 10px; right: 10px; transform: none; max-width: none; } .tk-title { font-size: .85rem; padding: 6px 10px; white-space: normal; } }
