@@ -27,6 +27,8 @@ window.TOPICS = [
   { id: "home",    en: "Home",    bg: "Дом",       pic: "🏠", tint: "#4ea8ff" },
   { id: "clothes", en: "Clothes", bg: "Дрехи",     pic: "👗", tint: "#ff62c0" },
   { id: "numbers", en: "Numbers", bg: "Числа",     pic: "🔢", tint: "#63d34a" },
+  { id: "numbers2", en: "Numbers 11 to 20", bg: "Числа от 11 до 20", pic: "🧮", tint: "#3fbf6a" },
+  { id: "numbers3", en: "Numbers 21 to 30", bg: "Числа от 21 до 30", pic: "🎲", tint: "#2ea86e" },
   { id: "weather",  en: "Weather",         bg: "Времето",            pic: "🌦️", tint: "#38b6ff" },
   { id: "transport", en: "Transport",      bg: "Транспорт",          pic: "🚗", tint: "#ff7043" },
   { id: "zoo",      en: "Zoo",             bg: "Зоопарк",            pic: "🦁", tint: "#ffb300" },
@@ -132,6 +134,30 @@ window.WORDS = [
   { id: "eight", topic: "numbers", bg: "осем",   tr: "O-sem",        en: "eight", num: 8 },
   { id: "nine",  topic: "numbers", bg: "девет",  tr: "DEH-vet",      en: "nine",  num: 9 },
   { id: "ten",   topic: "numbers", bg: "десет",  tr: "DEH-set",      en: "ten",   num: 10 },
+
+  /* Numbers 11 to 20 */
+  { id: "n11", topic: "numbers2", bg: "единадесет", tr: "e-dee-NA-de-set", en: "eleven", num: 11 },
+  { id: "n12", topic: "numbers2", bg: "дванадесет", tr: "dva-NA-de-set", en: "twelve", num: 12 },
+  { id: "n13", topic: "numbers2", bg: "тринадесет", tr: "tree-NA-de-set", en: "thirteen", num: 13 },
+  { id: "n14", topic: "numbers2", bg: "четиринадесет", tr: "che-tee-ree-NA-de-set", en: "fourteen", num: 14 },
+  { id: "n15", topic: "numbers2", bg: "петнадесет", tr: "pet-NA-de-set", en: "fifteen", num: 15 },
+  { id: "n16", topic: "numbers2", bg: "шестнадесет", tr: "shest-NA-de-set", en: "sixteen", num: 16 },
+  { id: "n17", topic: "numbers2", bg: "седемнадесет", tr: "se-dem-NA-de-set", en: "seventeen", num: 17 },
+  { id: "n18", topic: "numbers2", bg: "осемнадесет", tr: "o-sem-NA-de-set", en: "eighteen", num: 18 },
+  { id: "n19", topic: "numbers2", bg: "деветнадесет", tr: "de-vet-NA-de-set", en: "nineteen", num: 19 },
+  { id: "n20", topic: "numbers2", bg: "двадесет", tr: "DVA-de-set", en: "twenty", num: 20 },
+
+  /* Numbers 21 to 30 */
+  { id: "n21", topic: "numbers3", bg: "двадесет и едно", tr: "DVA-de-set ee ed-NO", en: "twenty-one", num: 21 },
+  { id: "n22", topic: "numbers3", bg: "двадесет и две", tr: "DVA-de-set ee dveh", en: "twenty-two", num: 22 },
+  { id: "n23", topic: "numbers3", bg: "двадесет и три", tr: "DVA-de-set ee tree", en: "twenty-three", num: 23 },
+  { id: "n24", topic: "numbers3", bg: "двадесет и четири", tr: "DVA-de-set ee CHEH-tee-ree", en: "twenty-four", num: 24 },
+  { id: "n25", topic: "numbers3", bg: "двадесет и пет", tr: "DVA-de-set ee pet", en: "twenty-five", num: 25 },
+  { id: "n26", topic: "numbers3", bg: "двадесет и шест", tr: "DVA-de-set ee shest", en: "twenty-six", num: 26 },
+  { id: "n27", topic: "numbers3", bg: "двадесет и седем", tr: "DVA-de-set ee SEH-dem", en: "twenty-seven", num: 27 },
+  { id: "n28", topic: "numbers3", bg: "двадесет и осем", tr: "DVA-de-set ee O-sem", en: "twenty-eight", num: 28 },
+  { id: "n29", topic: "numbers3", bg: "двадесет и девет", tr: "DVA-de-set ee DEH-vet", en: "twenty-nine", num: 29 },
+  { id: "n30", topic: "numbers3", bg: "тридесет", tr: "TREE-de-set", en: "thirty", num: 30 },
 
   /* Weather */
   { id: "sun",       topic: "weather", bg: "слънце",     tr: "SLUN-tseh",        en: "sun",       pic: "☀️" },
