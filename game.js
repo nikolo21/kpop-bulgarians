@@ -856,10 +856,27 @@
   }
 
   /* --- tablet app, first start: the child makes her profile --- */
+  /* Big letter buttons under a name box: on the iPad the device keyboard did not open (Nikolay, 2026-12-20). */
+  function letterPad(forId) {
+    return '<div class="letter-pad">' + "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat([" ", "⌫"]).map(function (k) {
+      return '<button class="btn small white' + (k === " " ? " lp-space" : "") + '" type="button" data-act="padKey" data-for="' + forId + '" data-k="' + k + '"' +
+        (k === "⌫" ? ' aria-label="Delete"' : k === " " ? ' aria-label="Space"' : "") + ">" + (k === " " ? "space" : k) + "</button>";
+    }).join("") + "</div>";
+  }
+  function padKey(forId, k) {
+    var i = $("#" + forId); if (!i) return;
+    var v = i.value, max = i.maxLength > 0 ? i.maxLength : 14;
+    if (k === "⌫") v = v.slice(0, -1);
+    else if (v.length < max) {
+      if (k === " ") { if (v && !/ $/.test(v)) v += " "; }
+      else v += (!v || / $/.test(v)) ? k : k.toLowerCase();
+    }
+    i.value = v;
+  }
   function renderMake() {
     app.innerHTML = '<main class="pick"><h1 class="logo who-logo">' + logoSVG() + '</h1><h1>Hello! What is your name?</h1>' +
       '<form class="pick-form make-form" data-form="make"><input class="field" id="makeName" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Type your name" aria-label="Your name">' +
-      '<button class="btn pink" type="button" data-act="makeOk">Next ▶</button></form>' + GROWN_BTN + "</main>";
+      '<button class="btn pink" type="button" data-act="makeOk">Next ▶</button></form>' + letterPad("makeName") + GROWN_BTN + "</main>";
   }
   function makeProfile() {
     var i = $("#makeName"), name = i ? i.value.trim().replace(/\s+/g, " ").slice(0, 14) : "";
@@ -1047,7 +1064,9 @@
     var tp = stageTopic(w.topic);
     if (tp && tp.kind === "story") {
       /* a story page: other pages of the story whose picture does not also fit, then pages of other stories */
-      var mine = shuffle(wordsOf(w.topic).filter(function (x) { return x.id !== w.id && !storyClash(w.id, x.id); }));
+      /* RULE (Nikolay, 2026-12-20): only one picture in a question may fit. A story with no picture check uses no pages of its own as wrong answers. */
+      var checked = ((window.STORY_QUIZ && window.STORY_QUIZ.reviewed) || []).indexOf(w.topic) >= 0;
+      var mine = checked ? shuffle(wordsOf(w.topic).filter(function (x) { return x.id !== w.id && !storyClash(w.id, x.id); })) : [];
       var others = shuffle((window.PHRASES || []).filter(function (x) { var t2 = stageTopic(x.topic); return x.topic !== w.topic && t2 && t2.kind === "story"; }));
       return mine.concat(others).slice(0, n);
     }
@@ -1524,7 +1543,7 @@
       } else {
         tiles = '<form class="pet-name" data-form="petName"><label for="petName">Pet name</label>' +
           '<input id="petName" maxlength="12" autocomplete="off" autocapitalize="words" placeholder="Type a name" value="' + esc(S.worn.petName || "") + '">' +
-          '<button class="btn small pink" type="button" data-act="petName">Save name</button></form>' +
+          '<button class="btn small pink" type="button" data-act="petName">Save name</button></form>' + letterPad("petName") +
           (S.worn.pet ? "" : '<p class="pet-hint">Tap a pet to choose it.</p>') + tiles;
       }
     }
@@ -1947,6 +1966,7 @@
     gate: function () { newGateQ(); drawGate(); },
     gateOk: function () { checkGate(); },
     gateKey: function (b) { gateKey(b.dataset.k); },
+    padKey: function (b) { padKey(b.dataset.for, b.dataset.k); },
     makeOk: function () { makeProfile(); },
 
     testCoin: function () { var m = G.mute; G.mute = false; sfx.coin(); G.mute = m; },

@@ -510,3 +510,9 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 .tk-flake:nth-child(4n) { background: #d4553a; }
 .tk-flake.eaten, .tk-flake.gone { opacity: 0; transform: scale(.2); }
 @keyframes tkFlake { 0%, 100% { rotate: -20deg; } 50% { rotate: 25deg; } }
+
+/* Letter buttons for name boxes (iPad keyboard, 2026-12-20) */
+.letter-pad { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; width: min(640px, 100%); margin: 0 auto; }
+.letter-pad .btn.small { min-height: 50px; padding: 0; font-size: 1.15rem; border-width: 3px; box-shadow: 0 4px 0 var(--ink); }
+.letter-pad .lp-space { grid-column: span 3; font-size: .95rem; }
+.dress .letter-pad, .shop .letter-pad { grid-column: 1 / -1; }

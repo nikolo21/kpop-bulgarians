@@ -366,6 +366,8 @@ window.PHRASES = [
    clash = pairs of pages that are never shown together in one question, because both pictures fit both sentences.
    Made from a check of all 74 story pictures. A new story needs its own lines here. */
 window.STORY_QUIZ = {
+  /* stories whose pictures were checked. A story that is not in this list uses only pictures of other stories as wrong answers. */
+  reviewed: ["st-mimi", "st-party", "st-rain", "st-zoo", "st-snow", "st-beach", "st-bear", "st-bike", "st-garden", "st-puppy", "st-rocket", "st-bedtime"],
   noq: ["m1", "z1", "z7", "r1", "o1", "o6", "n1", "n2", "n3", "n6", "b1", "b2", "e1", "e2", "e6",
         "k1", "k2", "k5", "g1", "g4", "l2", "a1", "a5", "t1"],
   clash: [["m2", "m3"], ["m2", "m5"], ["m5", "m6"], ["m5", "m7"], ["m6", "m7"],
