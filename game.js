@@ -144,6 +144,18 @@
     }
     if (w.scene) return scenePic(w.scene, cls);
     if (w.color) inner = '<svg viewBox="0 0 100 100"><path d="M50 8C68 4 84 14 88 32C98 44 96 64 84 74C80 90 60 98 46 90C30 96 12 86 12 68C2 56 6 36 18 28C22 12 38 6 50 8Z" fill="' + esc(w.color) + '" stroke="#2a1746" stroke-width="4" stroke-linejoin="round"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="#fff" opacity=".5" transform="rotate(-30 36 32)"/></svg>';
+    else if (w.num > 10) {
+      /* 11 to 30: the number, then one bar for each ten and one dot for each one */
+      var nt = Math.floor(w.num / 10), no = w.num % 10, cols = Math.ceil(no / 2), bw = 9, gap = 4, dw = 10;
+      var tot = nt * (bw + 3) - 3 + (no ? gap + cols * dw : 0), x0 = 50 - tot / 2, g = "", k, j;
+      for (k = 0; k < nt; k++) {
+        var bx = x0 + k * (bw + 3);
+        g += '<rect x="' + bx + '" y="60" width="' + bw + '" height="34" rx="2" fill="#3de8c5" stroke="#2a1746" stroke-width="1.6"/>';
+        for (j = 1; j < 10; j++) g += '<line x1="' + bx + '" x2="' + (bx + bw) + '" y1="' + (60 + j * 3.4) + '" y2="' + (60 + j * 3.4) + '" stroke="#2a1746" stroke-width=".7"/>';
+      }
+      for (k = 0; k < no; k++) g += '<circle cx="' + (x0 + nt * (bw + 3) - 3 + gap + Math.floor(k / 2) * dw + dw / 2) + '" cy="' + (k % 2 ? 85 : 69) + '" r="4.2" fill="#ffd23f" stroke="#2a1746" stroke-width="1.4"/>';
+      inner = '<svg viewBox="0 0 100 100"><text x="50" y="50" text-anchor="middle" font-size="48" font-family="Unbounded, Nunito, sans-serif" font-weight="800" fill="#ff4fa3" stroke="#2a1746" stroke-width="2.5">' + w.num + "</text>" + g + "</svg>";
+    }
     else if (w.num) {
       var s = "", n = w.num, r1 = Math.min(n, 5), r2 = n - r1, i;
       for (i = 0; i < r1; i++) s += '<path transform="translate(' + (50 - r1 * 8 + i * 16) + ' ' + (r2 ? 64 : 72) + ') scale(.62)" d="' + STAR + '" fill="#ffd23f" stroke="#2a1746" stroke-width="1.6"/>';
