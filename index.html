@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kpop Bulgarians</title>
+<meta name="description" content="A game that teaches young children Bulgarian with pictures, spoken words and English help.">
+<meta name="theme-color" content="#1d0f3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kpop BG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><p class="loading">Kpop Bulgarians</p></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="modal" hidden></div>
+<script>window.KB_APP = true;</script>
+<script src="words.js"></script>
+<script src="recorded.js"></script>
+<script src="phrases.js"></script>
+<script src="dolls.js"></script>
+<script src="game.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>
