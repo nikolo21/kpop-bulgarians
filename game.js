@@ -189,7 +189,10 @@
     var str = ""; for (var k = 0; k < b.length; k++) str += String.fromCharCode(b[k]);
     return "data:audio/wav;base64," + btoa(str);
   })();
-  function unlockAudio() {
+  function unlockAudio(e) {
+    /* Not for a tap or a key in a text box: on the iPad, starting sound there closes the keyboard (Nikolay, 2026-12-20). */
+    var tg = e && e.target;
+    if (tg && tg.closest && tg.closest("input, textarea, select, [contenteditable]")) return;
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* not supported */ }
     /* iOS stops the sound context when another app (for example Voice Memos) uses the sound.
        Such a context often does not start again, so the game makes a new one. */
@@ -989,7 +992,9 @@
     var pages = wordsOf(tp.id);
     var steps = pages.map(function (w) { return { t: "page", w: w }; });
     steps.push({ t: "quiz" });
-    shuffle(pages).slice(0, 4).forEach(function (w) { steps.push({ t: "listen", w: w }); });
+    /* only pages that one picture fits (STORY_QUIZ.noq in phrases.js) */
+    var noq = (window.STORY_QUIZ && window.STORY_QUIZ.noq) || [];
+    shuffle(pages.filter(function (w) { return noq.indexOf(w.id) < 0; })).slice(0, 4).forEach(function (w) { steps.push({ t: "listen", w: w }); });
     preload(pages);
     newStage = 0;
     L = { topic: tp.id, story: tp.id, steps: steps, i: 0, wrong: {}, retried: false, earned: 0 };
@@ -1035,7 +1040,17 @@
     L = { topic: topicId, steps: steps, i: 0, wrong: {}, retried: false, earned: 0 };
     show("lesson");
   }
+  function storyClash(a, b) {
+    return ((window.STORY_QUIZ && window.STORY_QUIZ.clash) || []).some(function (c) { return (c[0] === a && c[1] === b) || (c[0] === b && c[1] === a); });
+  }
   function distract(w, n) {
+    var tp = stageTopic(w.topic);
+    if (tp && tp.kind === "story") {
+      /* a story page: other pages of the story whose picture does not also fit, then pages of other stories */
+      var mine = shuffle(wordsOf(w.topic).filter(function (x) { return x.id !== w.id && !storyClash(w.id, x.id); }));
+      var others = shuffle((window.PHRASES || []).filter(function (x) { var t2 = stageTopic(x.topic); return x.topic !== w.topic && t2 && t2.kind === "story"; }));
+      return mine.concat(others).slice(0, n);
+    }
     var same = shuffle(wordsOf(w.topic).filter(function (x) { return x.id !== w.id; }));
     var other = shuffle(allWords().filter(function (x) { return x.id !== w.id && x.topic !== w.topic; }));
     return same.concat(other).slice(0, n);
@@ -1571,21 +1586,29 @@
 
   /* ---------- the grown-ups gate: a times-table question ---------- */
   var GROWN_BTN = '<button class="grown" data-act="gate">Grown-ups</button>';
-  var gateQ = null;
+  var gateQ = null, gateTyped = "";
   function newGateQ() {
     var f = [6, 7, 8, 9, 11, 12], a = f[Math.random() * f.length | 0], b = f[Math.random() * f.length | 0];
-    gateQ = { a: a, b: b, ans: a * b };
+    gateQ = { a: a, b: b, ans: a * b }; gateTyped = "";
   }
   function drawGate(msg) {
     openModal('<form class="gate" data-form="gate"><h2>Grown-ups only</h2><p class="gate-q">' + gateQ.a + ' × ' + gateQ.b + ' = ?</p>' +
-      '<input class="field" id="gateIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Answer">' +
+      /* number buttons, not the device keyboard: on the tablet the keyboard did not open (Nikolay, 2026-12-20) */
+      '<div class="field gate-ans" id="gateIn" aria-live="polite" aria-label="Answer">' + (gateTyped || "&nbsp;") + "</div>" +
+      '<div class="gate-keys">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0"].map(function (k) {
+        return '<button class="btn small white" type="button" data-act="gateKey" data-k="' + k + '"' + (k === "⌫" ? ' aria-label="Delete"' : "") + ">" + k + "</button>";
+      }).join("") + "</div>" +
       (msg ? '<p class="msg">' + esc(msg) + "</p>" : "") +
       '<div class="row"><button class="btn small mint" type="button" data-act="gateOk">OK</button><button class="btn small white" type="button" data-act="closeModal">Cancel</button></div></form>');
-    var i = $("#gateIn"); if (i) i.focus();
+  }
+  function gateKey(k) {
+    if (k === "⌫") gateTyped = gateTyped.slice(0, -1);
+    else if (gateTyped.length < 4) gateTyped += k;
+    var i = $("#gateIn"); if (i) i.innerHTML = gateTyped || "&nbsp;";
   }
   function checkGate() {
-    var i = $("#gateIn"); if (!i || !gateQ) return;
-    if (parseInt(i.value.replace(/\D/g, ""), 10) === gateQ.ans) { closeModal(); gateQ = null; P = {}; if (!S) S = G.players[KIDS[0].id]; show("parent"); return; }
+    if (!$("#gateIn") || !gateQ) return;
+    if (parseInt(gateTyped, 10) === gateQ.ans) { closeModal(); gateQ = null; P = {}; if (!S) S = G.players[KIDS[0].id]; show("parent"); return; }
     newGateQ(); drawGate("That is not right. Try this one.");
   }
 
@@ -1923,6 +1946,7 @@
     backupNo: function () { P.restore = null; P.bkMsg = ""; renderParent(); },
     gate: function () { newGateQ(); drawGate(); },
     gateOk: function () { checkGate(); },
+    gateKey: function (b) { gateKey(b.dataset.k); },
     makeOk: function () { makeProfile(); },
 
     testCoin: function () { var m = G.mute; G.mute = false; sfx.coin(); G.mute = m; },
@@ -2124,7 +2148,11 @@
       var t = e.target;
       if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && t.dataset.act) { e.preventDefault(); t.click(); }
       /* Enter in a text box: do not rely on a form submit (a sandboxed frame can block it, 2026-12-20) */
-      if (e.key === "Enter" && t.id === "gateIn") { e.preventDefault(); checkGate(); }
+      if ($("#gateIn") && !(t.tagName === "INPUT" || t.tagName === "TEXTAREA")) {  /* a computer keyboard still works on the gate */
+        if (/^[0-9]$/.test(e.key)) { e.preventDefault(); gateKey(e.key); return; }
+        if (e.key === "Backspace") { e.preventDefault(); gateKey("⌫"); return; }
+        if (e.key === "Enter") { e.preventDefault(); checkGate(); return; }
+      }
       if (e.key === "Enter" && t.id === "makeName") { e.preventDefault(); makeProfile(); }
       if (e.key === "Enter" && t.id === "petName") { e.preventDefault(); ACT.petName(); }
     });

@@ -360,3 +360,23 @@ window.PHRASES = [
   { id: "s-w-stars", topic: "se-weather", bg: "Има звезди.", tr: "EE-ma zvez-DEE", en: "There are stars.", parts: ["t-ima", "t-zvezdi"], scene: ["✨"] },
   { id: "s-w-cloud", topic: "se-weather", bg: "Има облак.", tr: "EE-ma OB-lak", en: "There is a cloud.", parts: ["t-ima", "cloud"], scene: ["☁️"] }
 ];
+
+/* Story questions (Nikolay, 2026-12-20: "Teo is at the seaside" and "It is evening" fit more than one picture).
+   noq = pages that are never a question, because many pictures of the story fit them.
+   clash = pairs of pages that are never shown together in one question, because both pictures fit both sentences.
+   Made from a check of all 74 story pictures. A new story needs its own lines here. */
+window.STORY_QUIZ = {
+  noq: ["m1", "z1", "z7", "r1", "o1", "o6", "n1", "n2", "n3", "n6", "b1", "b2", "e1", "e2", "e6",
+        "k1", "k2", "k5", "g1", "g4", "l2", "a1", "a5", "t1"],
+  clash: [["m2", "m3"], ["m2", "m5"], ["m5", "m6"], ["m5", "m7"], ["m6", "m7"],
+          ["z1", "z2"], ["z2", "z3"], ["z2", "z6"], ["z6", "z7"],
+          ["r2", "r3"],
+          ["o1", "o4"],
+          ["n4", "n5"], ["n4", "n6"], ["n5", "n6"],
+          ["e3", "e4"], ["e3", "e6"], ["e5", "e6"],
+          ["k2", "k3"], ["k3", "k4"], ["k3", "k5"], ["k1", "k6"],
+          ["g1", "g5"],
+          ["l1", "l2"],
+          ["a2", "a4"], ["a4", "a6"],
+          ["t1", "t5"], ["t4", "t5"], ["t5", "t6"]]
+};

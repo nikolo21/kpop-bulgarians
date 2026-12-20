@@ -115,6 +115,11 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 .gate h2 { margin: 0; }
 .gate-q { font-size: 2rem !important; font-weight: 900 !important; }
 .gate .field { width: 160px; text-align: center; font-size: 1.6rem; }
+.gate-ans { display: flex; align-items: center; justify-content: center; font-family: var(--display); }
+.gate-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; justify-content: center; }
+.gate-keys .btn.small { min-height: 60px; padding: 0; font-size: 1.5rem; }
+.gate-keys [data-k="0"] { grid-column: 2; grid-row: 4; }
+.gate-keys [data-k="⌫"] { grid-column: 3; grid-row: 4; }
 .note { padding: 10px 14px; font-size: .95rem; border-radius: 18px; background: #fff3c4; border: 3px solid var(--ink); }
 
 /* ---------- topics ---------- */
