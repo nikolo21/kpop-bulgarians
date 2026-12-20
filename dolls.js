@@ -433,7 +433,7 @@
     if (o.buttons) s += '<circle cx="139" cy="251" r="2.2" fill="#ffc36b"/><circle cx="161" cy="251" r="2.2" fill="#ffc36b"/>';
     return { bottom: s };
   }
-  /* Bracelets: on both wrists (the arm ends at the hand, x 100 y 287) */
+  /* Bracelets: on the right wrist (drawn at x 100 y 287, then mirrored), away from the ring */
   function makeBracelet(o) {
     var s = "";
     if (o.kind === "beads") {
@@ -446,7 +446,7 @@
     }
     if (o.charm === "heart") s += heart(102, 285, 3.4, o.charmC || "#ff4fa3", LINE);
     if (o.charm === "star") s += star(102, 285, 4.6, o.charmC || "#ffd23f", LINE);
-    return { wrist: both(s) };
+    return { wrist: '<g transform="translate(300 0) scale(-1 1)">' + s + "</g>" };   /* one wrist only: the other hand has the ring (Nikolay) */
   }
   /* Rings: on the left hand (x 100 y 287) */
   function makeRing(o) {
@@ -1084,7 +1084,7 @@
   ];
   var SLOT_NAMES = { hairColor: "Hair colour", eyeColor: "Eye colour", lipColor: "Lip colour", glowColor: "Glow colour",
     headAcc: "On the head", glasses: "Glasses", sticker: "Face stickers", ears: "Earrings", neck: "Necklaces", wrist: "Bracelets", ring: "Rings" };
-  var CROP_BY_SLOT = { wrist: "72 250 58 58", ring: "80 268 40 40", ears: "56 96 70 70", neck: "110 160 80 80", glasses: "86 74 128 128", sticker: "90 96 120 120",
+  var CROP_BY_SLOT = { wrist: "170 250 58 58", ring: "80 268 40 40", ears: "56 96 70 70", neck: "110 160 80 80", glasses: "86 74 128 128", sticker: "90 96 120 120",
     hairColor: "50 24 200 200", eyeColor: "110 90 80 80", lipColor: "112 112 76 76", glowColor: "-60 20 420 420" };
   var COLOUR_KEY = { hairColor: "hair", eyeColor: "eye", lipColor: "lip", glowColor: "glow" };
 
