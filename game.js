@@ -1933,7 +1933,7 @@
     stClear: function () { P.batch = null; P.msg = ""; renderStudio(); },
     stDel: function (b) { var id = b.dataset.id; Clips.remove(id).catch(function () {}).then(function () { P.msg = "Removed."; if (view === "studio") renderStudio(); }); },
     stSave: function () {
-      var ws = wordsOf(P.topic), clips = P.batch;
+      var ws = studioWords(P.topic), clips = P.batch;
       if (!clips || clips.length !== ws.length || P.saving) return;
       P.saving = true; P.msg = "Saving..."; renderStudio();
       var i = 0, failed = 0;
@@ -1952,8 +1952,19 @@
     }
   };
 
+  /* Tile words are recorded in parts, as they were built (Nikolay, 2026-12-20): 27, 18, 12, 9, then new parts of at most 20 */
+  function tileParts() {
+    var n = (window.TILES || []).length, sizes = [27, 18, 12, 9], out = [], a = 0, i = 0;
+    while (a < n) { var k = i < sizes.length ? sizes[i] : 20; out.push([a, Math.min(n, a + k)]); a += k; i++; }
+    return out;
+  }
+  function studioWords(id) {
+    var m = /^tiles(\d+)$/.exec(id);
+    if (m) { var r = tileParts()[+m[1] - 1]; return r ? window.TILES.slice(r[0], r[1]) : []; }
+    return wordsOf(id);
+  }
   function studioTopics() {
-    return allTopics().concat([{ id: "tiles", en: "Tile words", bg: "Части", pic: "🧩" }], window.STAGE_TOPICS || [], [{ id: "petnames", en: "Pet names", bg: "Имена на любимци", pic: "🐾" }, { id: "tank", en: "Fish tank", bg: "Аквариум", pic: "🐠" }]);
+    return allTopics().concat(tileParts().map(function (r, i) { return { id: "tiles" + (i + 1), en: "Tile words " + (i + 1), bg: "Части " + (i + 1), pic: "🧩" }; }), window.STAGE_TOPICS || [], [{ id: "petnames", en: "Pet names", bg: "Имена на любимци", pic: "🐾" }, { id: "tank", en: "Fish tank", bg: "Аквариум", pic: "🐠" }]);
   }
   /* The recording studio (in the Grown-ups area). */
   /* Draw the studio again and keep the scroll place (the studio redraws after each file, play and save). */
@@ -1963,7 +1974,7 @@
     if (again) { m = $("main"); if (m) m.scrollTop = ms; if (se) se.scrollTop = ds; }
   }
   function drawStudio() {
-    var topics = studioTopics(), t = topics.filter(function (x) { return x.id === P.topic; })[0] || topics[0], ws = wordsOf(t.id), clips = P.batch;
+    var topics = studioTopics(), t = topics.filter(function (x) { return x.id === P.topic; })[0] || topics[0], ws = studioWords(t.id), clips = P.batch;
     var rows = ws.map(function (w, i) {
       var c = clips && clips[i];
       return '<li class="st-row"><span class="st-n">' + (i + 1) + "</span>" + pic(w, "st-pic") + '<span class="st-word"><b lang="bg">' + esc(w.bg) + "</b><i>" + esc(w.tr || "") + " · " + esc(w.en) + "</i></span>" +
@@ -1987,7 +1998,7 @@
       "<li>On an iPhone or iPad: in Voice Memos, tap the recording, then Share, then Save to Files.</li><li>Tap “Choose the recording” and select the file. The game cuts it into words.</li><li>Listen, then tap Save.</li></ol>" +
       "<p>" + esc(Sync.label()) + "</p></section>" +
       '<section class="panel sticker"><h2>Topic</h2><div class="row">' + topics.map(function (x) {
-        var all = wordsOf(x.id), n = all.filter(function (w) { return Clips.has(w.id); }).length;
+        var all = studioWords(x.id), n = all.filter(function (w) { return Clips.has(w.id); }).length;
         return '<button class="btn small ' + (x.id === t.id ? "pink" : "white") + '" data-act="stTopic" data-id="' + x.id + '">' + x.pic + " " + esc(x.en) + " " + n + "/" + all.length + "</button>";
       }).join("") + "</div></section>" +
       '<section class="panel sticker"><h2>' + esc(t.en) + ": say these " + ws.length + " words in this order</h2>" +
