@@ -1276,7 +1276,10 @@
         if (Math.random() < dt * 0.25) st.vt = mv === "swim" ? (Math.random() < 0.15 ? 20 + Math.random() * 10 : 2.5 + Math.random() * 9) : st.vt;
       }
       var dx = st.tx - st.x, dy = (st.ty - st.y) * 0.75, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < 1 || Math.random() < dt * 0.08) tankPick(st, mv, o);
+      /* snails, shrimp on the sand and the crab only go forward: to go back they first turn round and wait a moment */
+      if (mv === "crawl" && d >= 1) { var want = dx > 0 ? 1 : -1; if (want !== st.face) { st.face = want; st.v = 0; st.rest = 0.6; } }
+      if (st.rest > 0 && mv === "crawl") { /* turning or resting: no move */ }
+      else if (d < 1 || Math.random() < dt * 0.08) tankPick(st, mv, o);
       else { st.x += dx / d * st.v * dt; st.y += dy / d * st.v * dt; }
       if (dx > 0.5) st.face = 1; else if (dx < -0.5) st.face = -1;
       var bob = mv === "crawl" ? 0 : Math.sin(st.t * (mv === "float" ? 1.3 : 2.6)) * (mv === "float" ? 1.2 : 0.5);
