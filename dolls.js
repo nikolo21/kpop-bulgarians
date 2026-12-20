@@ -9,7 +9,7 @@
 
   /* Layers, from the back to the front. */
   var ORDER = ["defs", "stage", "glow", "cape", "hairBack", "legs", "torso", "shoes", "bottom", "top",
-    "dress", "arms", "sleeves", "jacket", "neck", "head", "ears", "face", "hairFront",
+    "dress", "arms", "sleeves", "jacket", "wrist", "ring", "neck", "head", "ears", "face", "hairFront",
     "glasses", "headAcc", "hand", "pet"];
 
   var LINE = 'stroke="#3b1a5c" stroke-opacity=".38" stroke-width="2" stroke-linejoin="round"';
@@ -211,7 +211,7 @@
       '<ellipse cx="' + (-s * 0.4) + '" cy="' + (s * 0.35) + '" rx="' + (s * 0.4) + '" ry="' + (s * 0.32) + '" fill="' + c + '"/><ellipse cx="' + (s * 0.4) + '" cy="' + (s * 0.35) + '" rx="' + (s * 0.4) + '" ry="' + (s * 0.32) + '" fill="' + c + '"/><rect x="-1" y="' + (-s * 0.6) + '" width="2" height="' + (s * 1.2) + '" rx="1" fill="#3b1a5c"/></g>';
   }
   function patternMarks(o, x1, x2, y1, y2) {
-    var s = "", rows = 6, cols = 7, r, c, x, y, k = 0, pc = o.pc || "#ffffff";
+    var s = "", rows = o.rows || 6, cols = o.cols || 7, r, c, x, y, k = 0, pc = o.pc || "#ffffff";
     if (o.pattern === "rainbow") {
       var rc = ["#ff5f6d", "#ff9a3d", "#ffd23f", "#5fd66b", "#4ea8ff", "#9b6bff"], h = (y2 - y1) / 6;
       rc.forEach(function (col, i) { s += '<rect x="' + (x1 - 20) + '" y="' + (y1 + i * h).toFixed(1) + '" width="' + (x2 - x1 + 40) + '" height="' + (h + 1).toFixed(1) + '" fill="' + col + '" opacity=".9"/>'; });
@@ -363,6 +363,102 @@
       '<path d="M92 270 L111 274" stroke="' + o.red2 + '" stroke-width="8" stroke-linecap="round"/>';
     return { legs: legs, dress: s, sleeves: both(sl) };
   }
+
+  /* ---------- Nicer tops and skirts, bracelets and rings (2026-12-20, Nikolay) ---------- */
+  var TOP_PATH = "M120 194 Q134 190 140 197 Q150 206 160 197 Q166 190 180 194 L179 {Y} Q150 {Y2} 121 {Y} Z";
+  function makeTop2(o) {
+    var id = "tp-" + o.id, y = o.len, path = TOP_PATH.replace(/\{Y\}/g, y).replace("{Y2}", y + 7), c2 = o.c2 || o.c, L = {};
+    var s = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + o.c + '"/></linearGradient>' +
+      '<clipPath id="' + id + '-k"><path d="' + path + '"/></clipPath></defs>';
+    if (o.peplum) s += scallops(hemPoints(112, 188, y + 8, 6, 9), 7, o.trim || c2, LINE) + '<path d="M118 ' + (y - 6) + " L112 " + (y + 8) + " Q150 " + (y + 16) + " 188 " + (y + 8) + " L182 " + (y - 6) + ' Z" fill="' + (o.trim || c2) + '" ' + LINE + "/>";
+    s += '<path d="' + path + '" fill="url(#' + id + ')" ' + LINE + "/>";
+    s += '<g clip-path="url(#' + id + '-k)">';
+    if (o.stripes) for (var yy = 204; yy < y + 8; yy += 12) s += '<rect x="110" y="' + yy + '" width="80" height="5" fill="' + o.stripes + '"/>';
+    if (o.pattern) s += patternMarks({ pattern: o.pattern, pc: o.pc, rows: 4, cols: 4 }, 128, 172, 216, y - 6);
+    s += '<path d="M127 206 Q124 228 128 ' + (y - 6) + '" stroke="#ffffff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round" fill="none"/></g>';
+    if (o.sailor) s += '<path d="M124 196 L150 230 L176 196 L170 194 L150 220 L130 194 Z" fill="' + o.sailor + '" ' + LINE + '/><path d="M131 199 L150 224 L169 199" stroke="#ffffff" stroke-width="2" fill="none"/>' + bow(150, 230, 7, "#e0243c", "#ffffff");
+    else if (o.collar) s += '<path d="M136 194 L150 206 L139 216 Q131 206 136 194 Z M164 194 L150 206 L161 216 Q169 206 164 194 Z" fill="' + o.collar + '" ' + LINE + "/>";
+    else s += '<path d="M134 194 Q141 199 150 206 Q159 199 166 194" stroke="' + (o.trim || "#ffffff") + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    if (o.ruffle) s += '<path d="M132 196 Q150 214 168 196" stroke="' + o.ruffle + '" stroke-width="7" stroke-dasharray="1 6" stroke-linecap="round" fill="none"/>';
+    if (o.gem === "star") s += star(150, 226, 10, o.gc || "#ffd23f", LINE);
+    else if (o.gem === "heart") s += heart(150, 226, 8, o.gc || "#ff4fa3", LINE);
+    else if (o.gem === "bow") s += bow(150, 214, 8, o.gc || "#ff4fa3", "#ffffff");
+    else if (o.gem === "butterfly") s += butterfly(150, 228, 13, o.gc || "#ff7ac3");
+    if (o.hem) s += '<path d="M121 ' + y + " Q150 " + (y + 7) + " 179 " + y + '" stroke="' + o.hem + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    L.top = s;
+    var sc = o.sleeveC || c2;
+    if (o.sleeve === "puff") L.sleeves = both('<path d="M121 197 C104 194 98 214 106 224 C112 230 124 226 128 214 Z" fill="' + sc + '" ' + LINE + '/><path d="M106 222 Q116 228 126 220" stroke="' + (o.trim || "#ffffff") + '" stroke-width="3" fill="none" stroke-linecap="round"/>');
+    else if (o.sleeve === "short") L.sleeves = both('<path d="M119 194 Q108 200 103 226 L122 232 L129 206 Z" fill="' + sc + '" ' + LINE + "/>" + (o.stripes ? '<path d="M104 222 L122 228" stroke="' + o.stripes + '" stroke-width="4"/>' : ""));
+    else if (o.sleeve === "long") L.sleeves = both('<path d="M123 202 Q106 240 101 272" stroke="' + sc + '" stroke-width="21" stroke-linecap="round" fill="none"/>' +
+      '<path d="M121 206 Q108 236 104 262" stroke="#ffffff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M92 270 L111 274" stroke="' + (o.cuff || o.trim || "#ffffff") + '" stroke-width="7" stroke-linecap="round"/>');
+    return L;
+  }
+  function makeSkirt2(o) {
+    var id = "sk-" + o.id, y = o.len, f = o.flare || 0, c2 = o.c2 || o.c, s = "";
+    var x1 = 108 - f, x2 = 192 + f, path = "M122 250 L" + x1 + " " + y + " Q150 " + (y + 12) + " " + x2 + " " + y + " L178 250 Z";
+    if (o.kind === "bubble") path = "M122 250 C104 262 " + (96 - f) + " " + (y - 24) + " " + (110 - f * 0.3) + " " + y + " Q150 " + (y + 12) + " " + (190 + f * 0.3) + " " + y + " C" + (204 + f) + " " + (y - 24) + " 196 262 178 250 Z";
+    s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + o.c + '"/></linearGradient>' +
+      '<clipPath id="' + id + '-k"><path d="' + path + '"/></clipPath></defs>';
+    if (o.kind === "tulle") {
+      [[o.trim || "#ffffff", 1, 0], [c2, 0.9, 7], [o.c, 0.85, 14]].forEach(function (lay, i) {
+        var yy = y - i * 9, w = 54 + f - i * 6, d = "", n = 14, k;
+        for (k = 1; k <= n; k++) { var x = 150 - w + (2 * w) * k / n; d += " L" + (x - w / n).toFixed(1) + " " + (yy + (k % 2 ? 7 : 1)) + " L" + x.toFixed(1) + " " + yy; }
+        s += '<path d="M123 250 L' + (150 - w) + " " + yy + d + ' L177 250 Z" fill="' + lay[0] + '" fill-opacity="' + lay[1] + '" ' + LINE + "/>";
+      });
+    } else if (o.kind === "tier") {
+      var top = 252, step = (y - top) / 3;
+      for (var t = 2; t >= 0; t--) {
+        var yb = top + step * (t + 1), w2 = 30 + (t + 1) * 7 + f * 0.5;
+        s += '<path d="M' + (150 - 27 - t * 4) + " " + (top + step * t - 2) + " L" + (150 - w2) + " " + yb + " L" + (150 + w2) + " " + yb + " L" + (150 + 27 + t * 4) + " " + (top + step * t - 2) + ' Z" fill="' + (t % 2 ? c2 : o.c) + '" ' + LINE + "/>" + scallops(hemPoints(150 - w2, 150 + w2, yb, 6, 9), 6, t % 2 ? c2 : o.c, LINE);
+      }
+    } else {
+      s += '<path d="' + path + '" fill="url(#' + id + ')" ' + LINE + "/>";
+      s += '<g clip-path="url(#' + id + '-k)">';
+      if (o.tartan) {
+        for (var gx = 100; gx < 210; gx += 16) s += '<rect x="' + gx + '" y="250" width="5" height="' + (y - 230) + '" fill="' + o.tartan + '" opacity=".55"/>';
+        for (var gy = 258; gy < y + 14; gy += 16) s += '<rect x="90" y="' + gy + '" width="130" height="5" fill="' + o.tartan + '" opacity=".55"/>';
+        for (gx = 106; gx < 210; gx += 16) s += '<rect x="' + gx + '" y="250" width="1.5" height="' + (y - 230) + '" fill="#ffffff" opacity=".6"/>';
+      }
+      if (o.pattern) s += patternMarks(o, x1 + 10, x2 - 10, 262, y - 4);
+      if (o.pleats) [-0.6, -0.3, 0, 0.3, 0.6].forEach(function (k) { s += '<path d="M' + (150 + k * 46) + " 258 L" + (150 + k * (62 + f * 1.6)) + " " + (y + 10) + '" stroke="#2a1746" stroke-opacity=".22" stroke-width="2"/>'; });
+      if (o.denim) s += '<path d="M' + (x1 + 6) + " " + (y - 6) + " Q150 " + (y + 5) + " " + (x2 - 6) + " " + (y - 6) + '" stroke="#ffc36b" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><path d="M150 258 L150 ' + (y + 4) + '" stroke="#ffc36b" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M126 264 Q134 276 144 270" stroke="#ffc36b" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>';
+      s += '<path d="M134 258 Q120 ' + (y - 24) + " " + (x1 + 8) + " " + (y - 4) + '" stroke="#ffffff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" fill="none"/></g>';
+      if (o.hem === "scallop") s += scallops(hemPoints(x1, x2, y, 11, 12), 8, o.trim || "#ffffff", LINE);
+      else if (o.hem === "lace") s += hemPoints(x1 + 2, x2 - 2, y - 1, 11, 13).map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + (q[1] + 3).toFixed(1) + '" r="3.8" fill="' + (o.trim || "#ffffff") + '" ' + LINE + "/>"; }).join("");
+      else if (o.hem) s += '<path d="M' + x1 + " " + y + " Q150 " + (y + 12) + " " + x2 + " " + y + '" stroke="' + o.hem + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    }
+    s += '<rect x="120" y="246" width="60" height="11" rx="5.5" fill="' + (o.band || c2) + '" ' + LINE + "/>";
+    if (o.bow) s += bow(164, 251, 8, o.bow, "#ffffff");
+    if (o.buttons) s += '<circle cx="139" cy="251" r="2.2" fill="#ffc36b"/><circle cx="161" cy="251" r="2.2" fill="#ffc36b"/>';
+    return { bottom: s };
+  }
+  /* Bracelets: on both wrists (the arm ends at the hand, x 100 y 287) */
+  function makeBracelet(o) {
+    var s = "";
+    if (o.kind === "beads") {
+      for (var i = 0; i < 7; i++) { var a = Math.PI * (i / 6), x = 101 + Math.cos(a) * 10.5, y = 277 + Math.sin(a) * 3.6; s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.3" fill="' + o.cols[i % o.cols.length] + '" ' + LINE + "/>"; }
+    } else if (o.kind === "bangle") {
+      s += '<ellipse cx="101" cy="277" rx="11" ry="4.2" fill="none" stroke="' + o.c + '" stroke-width="4"/><path d="M93 279 Q101 282 109 279" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.4" fill="none"/>';
+      if (o.gem) s += '<circle cx="101" cy="281" r="3" fill="' + o.gem + '" ' + LINE + "/>";
+    } else if (o.kind === "woven") {
+      o.cols.forEach(function (c, i) { s += '<path d="M90 ' + (275 + i * 2.2) + " Q101 " + (280 + i * 2.2) + " 112 " + (275 + i * 2.2) + '" stroke="' + c + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'; });
+    }
+    if (o.charm === "heart") s += heart(102, 285, 3.4, o.charmC || "#ff4fa3", LINE);
+    if (o.charm === "star") s += star(102, 285, 4.6, o.charmC || "#ffd23f", LINE);
+    return { wrist: both(s) };
+  }
+  /* Rings: on the left hand (x 100 y 287) */
+  function makeRing(o) {
+    var s = '<path d="M94 290 Q100 294 106 290" stroke="' + (o.band || "#ffd23f") + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    if (o.gem === "heart") s += heart(100, 288, 4.6, o.c, LINE);
+    else if (o.gem === "star") s += star(100, 287, 6, o.c, LINE);
+    else if (o.gem === "flower") s += flower(100, 287, 4.2, o.c, "#ffd23f");
+    else if (o.gem === "butterfly") s += butterfly(100, 287, 8, o.c);
+    else if (o.gem === "rainbow") s += '<path d="M93 290 A7 7 0 0 1 107 290" stroke="#ff5f6d" stroke-width="2" fill="none"/><path d="M95 290 A5 5 0 0 1 105 290" stroke="#ffd23f" stroke-width="2" fill="none"/><path d="M97 290 A3 3 0 0 1 103 290" stroke="#4ea8ff" stroke-width="2" fill="none"/>';
+    else s += '<path d="M100 281 L105 286 L100 292 L95 286 Z" fill="' + o.c + '" ' + LINE + '/><path d="M95 286 L105 286 M100 281 L98 286 L100 292 M100 281 L102 286" stroke="#ffffff" stroke-opacity=".7" stroke-width=".8" fill="none"/>' + sparkle(106, 280, 3, "#ffffff");
+    return { ring: s };
+  }
   function makeJacket(o) {
     var yb = o.len;
     var s = '<path d="M123 202 Q106 240 101 270" stroke="' + o.c + '" stroke-width="22" stroke-linecap="round" fill="none"/>' +
@@ -464,6 +560,41 @@
     { id: "leo-blue", slot: "dress", name: "Blue gymnastics", price: 30, draw: function () { return makeLeo({ id: "blue", c: "#1f5fff", c2: "#7fc4ff", c3: "#1438a8", band: "#5fe1ff" }); } },
     { id: "leo-purple", slot: "dress", name: "Purple gymnastics", price: 30, draw: function () { return makeLeo({ id: "purple", c: "#7a3cff", c2: "#d2b6ff", c3: "#4a1fa8", band: "#ff7ac3" }); } },
     { id: "uni-barnes", slot: "dress", name: "Barnes school uniform", price: 20, draw: function () { return makeSchool({ red: "#c8102e", red2: "#9c0c24", grey: "#3f4148", tights: "#62656d" }); } },
+
+    { id: "top-sailor", slot: "top", name: "Sailor top", price: 20, draw: function () { return makeTop2({ id: "sailor", c: "#f4f6ff", c2: "#ffffff", len: 262, sailor: "#24306e", sleeve: "short", sleeveC: "#ffffff", stripes: null, hem: "#24306e" }); } },
+    { id: "top-ruffle", slot: "top", name: "Ruffle blouse", price: 20, draw: function () { return makeTop2({ id: "ruffle", c: "#ff8cc4", c2: "#ffd1e8", len: 252, ruffle: "#ffffff", sleeve: "puff", trim: "#ffffff", peplum: true }); } },
+    { id: "top-rainbow", slot: "top", name: "Rainbow tee", price: 25, draw: function () { return makeTop2({ id: "rainbow", c: "#ffffff", len: 262, pattern: "rainbow", sleeve: "short", sleeveC: "#ffffff", trim: "#9b6bff", gem: "heart", gc: "#ffffff" }); } },
+    { id: "top-sparkle", slot: "top", name: "Sparkle top", price: 30, draw: function () { return makeTop2({ id: "sparkle", c: "#6a3bd6", c2: "#b38cff", len: 250, pattern: "sparkle", pc: "#ffffff", sleeve: "puff", trim: "#ffd23f", gem: "star" }); } },
+    { id: "top-berry", slot: "top", name: "Strawberry tee", price: 15, draw: function () { return makeTop2({ id: "berry", c: "#ffd6e2", c2: "#fff1f5", len: 262, pattern: "berries", sleeve: "short", trim: "#ff3d5e", hem: "#ff3d5e" }); } },
+    { id: "top-kpop", slot: "top", name: "K-pop crop top", price: 30, draw: function () { return makeTop2({ id: "kpop", c: "#1f1836", c2: "#3d2a6e", len: 240, sleeve: "long", cuff: "#ff4fa3", trim: "#3de8c5", gem: "star", gc: "#3de8c5", hem: "#ff4fa3" }); } },
+    { id: "top-heart", slot: "top", name: "Heart jumper", price: 25, draw: function () { return makeTop2({ id: "heartj", c: "#e0245e", c2: "#ff6f9b", len: 266, pattern: "hearts", pc: "#ffd6e2", sleeve: "long", cuff: "#ffd6e2", hem: "#ffd6e2", trim: "#ffd6e2" }); } },
+    { id: "top-dots", slot: "top", name: "Polka dot blouse", price: 15, draw: function () { return makeTop2({ id: "dots", c: "#4ea8ff", c2: "#9fd0ff", len: 256, pattern: "dots", pc: "#ffffff", sleeve: "puff", collar: "#ffffff", trim: "#ffffff" }); } },
+    { id: "top-butterfly", slot: "top", name: "Butterfly top", price: 25, draw: function () { return makeTop2({ id: "butterfly", c: "#9be7ff", c2: "#e4f9ff", len: 256, sleeve: "puff", trim: "#ff7ac3", gem: "butterfly", gc: "#ff7ac3", peplum: true }); } },
+    { id: "top-stripes", slot: "top", name: "Stripy top", price: 15, draw: function () { return makeTop2({ id: "stripes", c: "#ffffff", len: 262, stripes: "#5a8fe6", sleeve: "short", sleeveC: "#ffffff", trim: "#5a8fe6", gem: "heart", gc: "#ff4fa3" }); } },
+
+    { id: "bot-tartan", slot: "bottom", name: "Tartan skirt", price: 20, draw: function () { return makeSkirt2({ id: "tartan", c: "#c8102e", c2: "#e0405c", len: 312, flare: 6, tartan: "#1d2a5c", pleats: true, band: "#1d2a5c" }); } },
+    { id: "bot-denim", slot: "bottom", name: "Denim skirt", price: 15, draw: function () { return makeSkirt2({ id: "denim", c: "#3d6fc4", c2: "#6e98de", len: 300, flare: 2, denim: true, band: "#3d6fc4", buttons: true }); } },
+    { id: "bot-tulle", slot: "bottom", name: "Tulle skirt", price: 25, draw: function () { return makeSkirt2({ id: "tulle", kind: "tulle", c: "#ff8cc4", c2: "#ffc2e0", trim: "#ffe6f2", len: 312, flare: 6, band: "#ffffff", bow: "#ff4fa3" }); } },
+    { id: "bot-sequin", slot: "bottom", name: "Sequin skirt", price: 30, draw: function () { return makeSkirt2({ id: "sequin", c: "#e0a400", c2: "#ffe27a", len: 304, flare: 4, pattern: "sparkle", pc: "#ffffff", band: "#1f1836" }); } },
+    { id: "bot-ruffles", slot: "bottom", name: "Ruffle skirt", price: 25, draw: function () { return makeSkirt2({ id: "ruffles", kind: "tier", c: "#b388ff", c2: "#e1d0ff", len: 320, flare: 8, band: "#ffffff" }); } },
+    { id: "bot-stars", slot: "bottom", name: "Star skirt", price: 20, draw: function () { return makeSkirt2({ id: "stars", c: "#24306e", c2: "#4a5bb0", len: 310, flare: 10, pattern: "stars", pc: "#ffd23f", hem: "scallop", trim: "#ffd23f", band: "#ffd23f" }); } },
+    { id: "bot-flowers", slot: "bottom", name: "Flower skirt", price: 20, draw: function () { return makeSkirt2({ id: "flowers", c: "#5fd66b", c2: "#c4f5cb", len: 312, flare: 10, pattern: "flowers", pc: "#ff7ac3", hem: "lace", trim: "#ffffff", band: "#ff7ac3", bow: "#ff7ac3" }); } },
+    { id: "bot-hearts", slot: "bottom", name: "Heart skirt", price: 20, draw: function () { return makeSkirt2({ id: "hearts", kind: "bubble", c: "#ff4fa3", c2: "#ff9ccc", len: 300, flare: 6, pattern: "hearts", pc: "#ffffff", band: "#ffffff" }); } },
+    { id: "bot-shimmer", slot: "bottom", name: "Mermaid skirt", price: 30, draw: function () { return makeSkirt2({ id: "shimmer", c: "#23a893", c2: "#8ef0d9", len: 318, flare: 6, pattern: "scales", pc: "#d7fff6", hem: "scallop", trim: "#c49bff", band: "#c49bff" }); } },
+
+    { id: "wrist-beads", slot: "wrist", name: "Rainbow beads", price: 8, draw: function () { return makeBracelet({ kind: "beads", cols: ["#ff5f6d", "#ff9a3d", "#ffd23f", "#5fd66b", "#4ea8ff", "#9b6bff"] }); } },
+    { id: "wrist-friend", slot: "wrist", name: "Friendship bracelet", price: 8, draw: function () { return makeBracelet({ kind: "woven", cols: ["#ff4fa3", "#ffd23f", "#3de8c5"] }); } },
+    { id: "wrist-pearl", slot: "wrist", name: "Pearl bracelet", price: 12, draw: function () { return makeBracelet({ kind: "beads", cols: ["#fffaf2", "#ffe9f2"] }); } },
+    { id: "wrist-heart", slot: "wrist", name: "Heart charm", price: 12, draw: function () { return makeBracelet({ kind: "bangle", c: "#c0c6e0", charm: "heart", charmC: "#ff4fa3" }); } },
+    { id: "wrist-gold", slot: "wrist", name: "Gold bangle", price: 15, draw: function () { return makeBracelet({ kind: "bangle", c: "#ffc93a", gem: "#ff2e63" }); } },
+    { id: "wrist-star", slot: "wrist", name: "Star charm", price: 15, draw: function () { return makeBracelet({ kind: "bangle", c: "#ffc93a", charm: "star", charmC: "#ffffff" }); } },
+
+    { id: "ring-heart", slot: "ring", name: "Heart ring", price: 8, draw: function () { return makeRing({ gem: "heart", c: "#ff2e63" }); } },
+    { id: "ring-star", slot: "ring", name: "Star ring", price: 8, draw: function () { return makeRing({ gem: "star", c: "#ffd23f", band: "#c0c6e0" }); } },
+    { id: "ring-flower", slot: "ring", name: "Flower ring", price: 10, draw: function () { return makeRing({ gem: "flower", c: "#ff7ac3" }); } },
+    { id: "ring-rainbow", slot: "ring", name: "Rainbow ring", price: 10, draw: function () { return makeRing({ gem: "rainbow", band: "#c0c6e0" }); } },
+    { id: "ring-butterfly", slot: "ring", name: "Butterfly ring", price: 12, draw: function () { return makeRing({ gem: "butterfly", c: "#9b6bff", band: "#c0c6e0" }); } },
+    { id: "ring-diamond", slot: "ring", name: "Diamond ring", price: 20, draw: function () { return makeRing({ gem: "diamond", c: "#a9e2ff" }); } },
     { id: "dress-princess", slot: "dress", name: "Princess gown", price: 60, draw: function () { return makeGown({ id: "princess", skirt: "ball", c: "#a77bff", c2: "#f1e4ff", pattern: "sparkle", pc: "#ffffff", len: 392, flare: 30, bulge: 22, neck: "off", hem: "lace", trim: "#ffd23f", sash: "#ffd23f", gem: "sparkle" }); } },
 
     { id: "shoe-sneak", slot: "shoes", name: "White trainers", price: 0, draw: function () { return makeShoe2({ id: "sneak", c: "#ffffff", top: 390, lace: "#ff4fa3", panel: "#ff4fa3", sole: "#ff4fa3", soleW: 5 }); } },
@@ -946,14 +1077,14 @@
     { id: "shoes",   en: "Shoes",    pic: "👟", slots: ["shoes"],   crop: "96 336 108 108" },
     { id: "jacket",  en: "Jackets",  pic: "🧥", slots: ["jacket"],  crop: "50 180 200 200" },
     { id: "head",    en: "Head",     pic: "👑", slots: ["headAcc", "glasses", "sticker"], crop: "60 24 180 180" },
-    { id: "jewels",  en: "Jewels",   pic: "💎", slots: ["ears", "neck"], crop: "60 24 180 180" },
+    { id: "jewels",  en: "Jewels",   pic: "💎", slots: ["ears", "neck", "wrist", "ring"], crop: "60 24 180 180" },
     { id: "hand",    en: "Hands",    pic: "🎤", slots: ["hand"],    crop: "150 100 150 200" },
     { id: "stage",   en: "Stages",   pic: "🌃", slots: ["stage"],   crop: "0 80 300 300" },
     { id: "pet",     en: "Pet",      pic: "🐾", slots: ["pet"],     crop: "10 318 108 108" }
   ];
   var SLOT_NAMES = { hairColor: "Hair colour", eyeColor: "Eye colour", lipColor: "Lip colour", glowColor: "Glow colour",
-    headAcc: "On the head", glasses: "Glasses", sticker: "Face stickers", ears: "Earrings", neck: "Necklaces" };
-  var CROP_BY_SLOT = { ears: "56 96 70 70", neck: "110 160 80 80", glasses: "86 74 128 128", sticker: "90 96 120 120",
+    headAcc: "On the head", glasses: "Glasses", sticker: "Face stickers", ears: "Earrings", neck: "Necklaces", wrist: "Bracelets", ring: "Rings" };
+  var CROP_BY_SLOT = { wrist: "72 250 58 58", ring: "80 268 40 40", ears: "56 96 70 70", neck: "110 160 80 80", glasses: "86 74 128 128", sticker: "90 96 120 120",
     hairColor: "50 24 200 200", eyeColor: "110 90 80 80", lipColor: "112 112 76 76", glowColor: "-60 20 420 420" };
   var COLOUR_KEY = { hairColor: "hair", eyeColor: "eye", lipColor: "lip", glowColor: "glow" };
 
