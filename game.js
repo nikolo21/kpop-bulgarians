@@ -1937,14 +1937,16 @@
     stDel: function (b) { var id = b.dataset.id; Clips.remove(id).catch(function () {}).then(function () { P.msg = "Removed."; if (view === "studio") renderStudio(); }); },
     stSave: function () {
       var ws = studioWords(P.topic), clips = P.batch;
-      if (!clips || clips.length !== ws.length || P.saving) return;
+      /* fewer parts than words is fine: part 1 goes to word 1 and so on; the other words keep what they have (Nikolay, 2026-12-20) */
+      if (!clips || !clips.length || clips.length > ws.length || P.saving) return;
+      var n = clips.length;
       P.saving = true; P.msg = "Saving..."; renderStudio();
       var i = 0, failed = 0;
       var next = function () {
-        if (i >= ws.length) {
+        if (i >= n) {
           return Clips.commit().catch(function () { failed++; }).then(function () {
             P.saving = false; P.batch = null;
-            P.msg = failed ? "Some recordings were not saved. Try again." : "Saved " + ws.length + " recordings" + (Sync.db ? " in the app." : " on this device.");
+            P.msg = failed ? "Some recordings were not saved. Try again." : "Saved " + n + " recording" + (n === 1 ? "" : "s") + (Sync.db ? " in the app." : " on this device.");
             if (view === "studio") renderStudio();
           });
         }
@@ -1992,6 +1994,7 @@
     var status = "";
     if (clips) {
       status = clips.length === ws.length ? "The game found " + clips.length + " parts. Listen to each part. Then save."
+        : clips.length < ws.length ? clips.length + " new parts for words 1 to " + clips.length + ". Save them, then add a one-word file for any word that still needs one."
         : "The game found " + clips.length + " parts, but this topic has " + ws.length + " words. Remove the parts that are not words, or record again with longer pauses.";
     }
     app.innerHTML = bar("Recording studio") + '<main><div class="parent">' +
@@ -2006,7 +2009,7 @@
       }).join("") + "</div></section>" +
       '<section class="panel sticker"><h2>' + esc(t.en) + ": say these " + ws.length + " words in this order</h2>" +
       '<div class="row"><label class="btn small pink">🎙 Choose the recording<input type="file" id="batchFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label>' +
-      (clips ? '<button class="btn small mint" data-act="stSave"' + (clips.length === ws.length && !P.saving ? "" : " disabled") + ">Save " + ws.length + ' recordings</button><button class="btn small white" data-act="stClear">Cancel</button>' : "") + "</div>" +
+      (clips ? '<button class="btn small mint" data-act="stSave"' + (clips.length && clips.length <= ws.length && !P.saving ? "" : " disabled") + ">Save " + clips.length + " recording" + (clips.length === 1 ? "" : "s") + '</button><button class="btn small white" data-act="stClear">Cancel</button>' : "") + "</div>" +
       '<p class="msg" id="stMsg">' + esc(P.msg || status) + "</p>" + (clips && P.msg ? "<p>" + esc(status) + "</p>" : "") +
       '<ol class="st-list">' + rows + extra + "</ol></section></div></main>";
   }
