@@ -89,6 +89,8 @@
 
   /* ---------- the game logo: "K-POP" between two lightning bolts, "BULGARIANS" in the colours of the Bulgarian flag ---------- */
   function logoSVG(cls) {
+    /* the tablet app shows the title as a picture: Safari draws the SVG title text differently */
+    if (APP) return '<img class="logo-svg ' + (cls || "") + '" src="logo.png" width="557" height="211" alt="Kpop Bulgarians">';
     var bolt = function (x, flip) {
       return '<g transform="translate(' + x + ' 14)' + (flip ? ' scale(-1 1)' : "") + '"><path d="M30 0 L-6 52 L14 52 L-4 100 L40 40 L19 40 L34 0 Z" fill="#ffd23f" stroke="#2a1746" stroke-width="5" stroke-linejoin="round"/>' +
         '<path d="M27 8 L6 40" stroke="#fff6b8" stroke-width="4" stroke-linecap="round"/></g>';
