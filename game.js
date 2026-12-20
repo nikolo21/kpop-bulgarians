@@ -620,8 +620,23 @@
       for (i = 0; i < segs.length - 1; i++) { var gp = segs[i + 1][0] - segs[i][1]; if (gp < bg) { bg = gp; bi = i; } }
       segs.splice(bi, 2, [segs[bi][0], segs[bi + 1][1]]);
     }
+    /* Soft sounds at the start or end of a word (в, ф, с, х) are quieter than the threshold: walk out from each part
+       while there is still some sound (up to 0.4 s), so the start and the end of the word are kept (Nikolay, 2026-12-20). */
+    var lo = Math.max(floor * 2.5, thr * 0.12);
+    function grow(f, dir, stop, max) {
+      var best = f, quiet = 0;
+      for (var s2 = 1; s2 <= max; s2++) {
+        var q = f + dir * s2; if (q < 0 || q >= nf || (dir < 0 ? q <= stop : q >= stop)) break;
+        if (env[q] > lo) { best = q; quiet = 0; } else if (++quiet > 3) break;
+      }
+      return best;
+    }
+    segs = segs.map(function (g, j) {
+      var prevEnd = j ? segs[j - 1][1] + 2 : -1, nextStart = j < segs.length - 1 ? segs[j + 1][0] - 2 : nf;
+      return [grow(g[0], -1, prevEnd, 20), grow(g[1], 1, nextStart, 20)];
+    });
     return segs.map(function (g) {
-      var a = Math.max(0, g[0] * fr - Math.round(sr * 0.07)), b = Math.min(n, (g[1] + 1) * fr + Math.round(sr * 0.14));
+      var a = Math.max(0, g[0] * fr - Math.round(sr * 0.08)), b = Math.min(n, (g[1] + 1) * fr + Math.round(sr * 0.2));
       return makeClip(x.subarray(a, Math.min(b, a + Math.round(sr * 10))), sr);
     });
   }
