@@ -2002,7 +2002,7 @@
     var topics = studioTopics(), t = topics.filter(function (x) { return x.id === P.topic; })[0] || topics[0], ws = studioWords(t.id), clips = P.batch;
     var rows = ws.map(function (w, i) {
       var c = clips && clips[i];
-      return '<li class="st-row"><span class="st-n">' + (i + 1) + "</span>" + pic(w, "st-pic") + '<span class="st-word"><b lang="bg">' + esc(w.bg) + "</b><i>" + esc(w.tr || "") + " · " + esc(w.en) + "</i></span>" +
+      return '<li class="st-row' + (c || Clips.has(w.id) ? "" : " st-miss") + '"><span class="st-n">' + (i + 1) + "</span>" + pic(w, "st-pic") + '<span class="st-word"><b lang="bg">' + esc(w.bg) + "</b><i>" + esc(w.tr || "") + " · " + esc(w.en) + "</i></span>" +
         '<span class="st-acts">' + (c ? '<button class="btn small mint" data-act="stPlayNew" data-i="' + i + '">▶ New</button><button class="btn small white" data-act="stDrop" data-i="' + i + '" aria-label="Remove this part">✕</button>'
           : (Clips.has(w.id) ? '<button class="btn small" data-act="stPlaySaved" data-id="' + esc(w.id) + '">▶ Saved</button><button class="btn small white" data-act="stDel" data-id="' + esc(w.id) + '" aria-label="Remove the recording">🗑</button>' : '<span class="chip">Computer voice</span>') +
             '<label class="btn small white st-one">One file<input type="file" class="oneFile" data-id="' + esc(w.id) + '" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label>') + "</span></li>";
@@ -2025,7 +2025,7 @@
       "<p>" + esc(Sync.label()) + "</p></section>" +
       '<section class="panel sticker"><h2>Topic</h2><div class="row">' + topics.map(function (x) {
         var all = studioWords(x.id), n = all.filter(function (w) { return Clips.has(w.id); }).length;
-        return '<button class="btn small ' + (x.id === t.id ? "pink" : "white") + '" data-act="stTopic" data-id="' + x.id + '">' + x.pic + " " + esc(x.en) + " " + n + "/" + all.length + "</button>";
+        return '<button class="btn small ' + (x.id === t.id ? "pink" : "white") + (n < all.length ? " st-miss" : "") + '" data-act="stTopic" data-id="' + x.id + '">' + x.pic + " " + esc(x.en) + " " + n + "/" + all.length + "</button>";
       }).join("") + "</div></section>" +
       '<section class="panel sticker"><h2>' + esc(t.en) + ": say these " + ws.length + " words in this order</h2>" +
       '<div class="row"><label class="btn small pink">🎙 Choose the recording<input type="file" id="batchFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf" hidden></label>' +
