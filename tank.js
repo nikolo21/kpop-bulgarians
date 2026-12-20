@@ -25,7 +25,7 @@ window.TANK = {
     { id: "tk-jelly", cat: "fish", en: "Jellyfish", bg: "медуза", price: 18, move: "float", h: 16 },
     { id: "tk-shrimp-red", cat: "small", en: "Red shrimp", bg: "червена скарида", price: 8, move: "swim", h: 7 },
     { id: "tk-shrimp-blue", cat: "small", en: "Blue shrimp", bg: "синя скарида", price: 8, move: "swim", h: 7 },
-    { id: "tk-snail-yellow", cat: "small", en: "Yellow snail", bg: "жълт охлюв", price: 8, move: "crawl", h: 8, bottom: 1 },
+    { id: "tk-snail-yellow", cat: "small", en: "Yellow snail", bg: "жълт охлюв", price: 8, move: "crawl", h: 8, bottom: 1, face: -1 },
     { id: "tk-snail-zebra", cat: "small", en: "Striped snail", bg: "шарен охлюв", price: 8, move: "crawl", h: 8, bottom: 1 },
     { id: "tk-crab", cat: "small", en: "Hermit crab", bg: "рак", price: 10, move: "crawl", h: 10, bottom: 1 },
     { id: "tk-weed", cat: "plants", en: "Seaweed", bg: "водорасло", price: 6, move: "sway", h: 30, bottom: 1, free: 1 },

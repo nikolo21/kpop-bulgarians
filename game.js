@@ -1284,7 +1284,7 @@
       if (dx > 0.5) st.face = 1; else if (dx < -0.5) st.face = -1;
       var bob = mv === "crawl" ? 0 : Math.sin(st.t * (mv === "float" ? 1.3 : 2.6)) * (mv === "float" ? 1.2 : 0.5);
       el.style.left = st.x.toFixed(2) + "%"; el.style.top = (st.y + bob).toFixed(2) + "%";
-      var m = el.firstChild; if (m) m.style.transform = mv === "float" && it.id === "tk-jelly" ? "" : "scaleX(" + st.face + ")";
+      var m = el.firstChild; if (m) m.style.transform = mv === "float" && it.id === "tk-jelly" ? "" : "scaleX(" + st.face * (it.face || 1) + ")";  /* it.face -1: the picture looks left */
     });
     TKA.raf = requestAnimationFrame(tankStep);
   }
