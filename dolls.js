@@ -576,7 +576,8 @@
   };
   var PET_LIST = [
     ["cat", "Cat", "котка", "cat"], ["dog", "Dog", "куче", "dog"], ["rabbit", "Bunny", "заек", "rabbit"], ["fox", "Fox", "лисица", "fox"],
-    ["panda", "Panda", "панда", null], ["penguin", "Penguin", "пингвин", "penguin"], ["unicorn", "Unicorn", "еднорог", null], ["dragon", "Dragon", "дракон", null]
+    ["panda", "Panda", "панда", null], ["penguin", "Penguin", "пингвин", "penguin"], ["unicorn", "Unicorn", "еднорог", null], ["dragon", "Dragon", "дракон", null],
+    ["lion", "Lion", "лъв", "lion"], ["sloth", "Sloth", "ленивец", null], ["meerkat", "Meerkat", "сурикат", null], ["capybara", "Capybara", "капибара", null]
   ];
   function petTag(name) {
     if (!name) return "";
@@ -588,7 +589,10 @@
   PET_LIST.forEach(function (p) {
     ITEMS.push({ id: "pet-" + p[0], slot: "pet", name: p[1], bg: p[2], word: p[3], price: 0, free: true, lock: "pet",
       draw: function (d, worn) {
-        return { pet: '<g transform="translate(64 424)"><g class="pet-bob">' + PETS[p[0]]() + "</g></g>" + petTag(worn && worn.petName) };
+        var pic = window.PET_PICS && window.PET_PICS[p[0]];
+        var body = pic ? '<image href="' + pic + '" x="-54" y="-104" width="108" height="108"/>'
+          : PETS[p[0]] ? PETS[p[0]]() : "";
+        return { pet: '<g transform="translate(64 424)"><g class="pet-bob">' + body + "</g></g>" + petTag(worn && worn.petName) };
       } });
   });
 

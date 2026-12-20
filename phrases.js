@@ -30,7 +30,19 @@ window.STAGE_TOPICS = [
   { id: "se-who",    stage: 3, kind: "sentences", en: "Who does what?",     bg: "Кой какво прави?",        pic: "🐱", tint: "#21c4d6" },
   { id: "se-me",     stage: 3, kind: "sentences", en: "Me!",                bg: "Аз",                      pic: "🙋‍♀️", tint: "#b468d8" },
   { id: "st-mimi",   stage: 4, kind: "story",     en: "Mimi the cat",       bg: "Котката Мими",            pic: "🐱", tint: "#ffb23e" },
-  { id: "st-party",  stage: 4, kind: "story",     en: "Maria's birthday",  bg: "Рожденият ден на Мария", pic: "🎂", tint: "#ec407a" }
+  { id: "st-party",  stage: 4, kind: "story",     en: "Maria's birthday",  bg: "Рожденият ден на Мария", pic: "🎂", tint: "#ec407a" },
+  { id: "ph-size",   stage: 2, kind: "phrases",   en: "Big and small",      bg: "Голямо и малко",          pic: "🐘", tint: "#ff8a4c" },
+  { id: "se-do",     stage: 3, kind: "sentences", en: "What are they doing?", bg: "Какво правят?",         pic: "🐦", tint: "#38b6ff" },
+  { id: "st-rain", stage: 4, kind: "story", en: "Rainy day", bg: "Дъждовен ден", pic: "🌧️", tint: "#38b6ff" },
+  { id: "st-zoo", stage: 4, kind: "story", en: "At the zoo", bg: "В зоопарка", pic: "🦁", tint: "#ffb300" },
+  { id: "st-snow", stage: 4, kind: "story", en: "The snowman", bg: "Снежният човек", pic: "⛄", tint: "#4ea8ff" },
+  { id: "st-beach", stage: 4, kind: "story", en: "At the seaside", bg: "На морето", pic: "🏖️", tint: "#1fa3e0" },
+  { id: "st-bear", stage: 4, kind: "story", en: "The little bear", bg: "Малкото мече", pic: "🐻", tint: "#a0673a" },
+  { id: "st-bike", stage: 4, kind: "story", en: "The new bike", bg: "Новото колело", pic: "🚲", tint: "#ff62c0" },
+  { id: "st-garden", stage: 4, kind: "story", en: "In the garden", bg: "В градината", pic: "🥕", tint: "#7cc242" },
+  { id: "st-puppy", stage: 4, kind: "story", en: "The lost puppy", bg: "Изгубеното кученце", pic: "🐶", tint: "#ff9f43" },
+  { id: "st-rocket", stage: 4, kind: "story", en: "The rocket", bg: "Ракетата", pic: "🚀", tint: "#6273d9" },
+  { id: "st-bedtime", stage: 4, kind: "story", en: "Bedtime", bg: "Време за сън", pic: "🌙", tint: "#7e57c2" }
 ];
 
 /* Tile words. They are in the studio topic "Tile words". */
@@ -61,7 +73,26 @@ window.TILES = [
   { id: "t-tantsuva", bg: "танцува",  tr: "tan-TSOO-va",  en: "dances",      pic: "💃" },
   { id: "t-yade",     bg: "яде",      tr: "ya-DEH",       en: "eats",        pic: "🍽️" },
   { id: "t-az",       bg: "аз",       tr: "az",           en: "I",           pic: "🙋‍♀️" },
-  { id: "t-obicham",  bg: "обичам",   tr: "o-BEE-cham",   en: "I love",      pic: "🥰" }
+  { id: "t-obicham",  bg: "обичам",   tr: "o-BEE-cham",   en: "I love",      pic: "🥰" },
+  /* added 2026-12-20: big and small, what are they doing */
+  { id: "t-golyam", bg: "голям", tr: "go-LYAM", en: "big", pic: "🐘" },
+  { id: "t-golyama", bg: "голяма", tr: "go-LYA-ma", en: "big", pic: "🐘" },
+  { id: "t-golyamo", bg: "голямо", tr: "go-LYA-mo", en: "big", pic: "🐘" },
+  { id: "t-malak", bg: "малък", tr: "MA-luk", en: "small", pic: "🐭" },
+  { id: "t-malka", bg: "малка", tr: "MAL-ka", en: "small", pic: "🐭" },
+  { id: "t-malko", bg: "малко", tr: "MAL-ko", en: "small", pic: "🐭" },
+  { id: "t-ptitsata", bg: "птицата", tr: "PTEE-tsa-ta", en: "the bird", pic: "🐦" },
+  { id: "t-leti", bg: "лети", tr: "leh-TEE", en: "flies", pic: "🕊️" },
+  { id: "t-konyat", bg: "конят", tr: "KO-nyat", en: "the horse", pic: "🐴" },
+  { id: "t-maymunata", bg: "маймуната", tr: "may-MOO-na-ta", en: "the monkey", pic: "🐵" },
+  { id: "t-mechkata", bg: "мечката", tr: "MECH-ka-ta", en: "the bear", pic: "🐻" },
+  { id: "t-slonat", bg: "слонът", tr: "SLO-nut", en: "the elephant", pic: "🐘" },
+  { id: "t-pie", bg: "пие", tr: "PEE-eh", en: "drinks", pic: "🥤" },
+  { id: "t-plache", bg: "плаче", tr: "PLA-cheh", en: "cries", pic: "😭" },
+  { id: "t-delfinat", bg: "делфинът", tr: "del-FEE-nut", en: "the dolphin", pic: "🐬" },
+  { id: "t-skacha", bg: "скача", tr: "SKA-cha", en: "jumps", pic: "🤸‍♀️" },
+  { id: "t-lae", bg: "лае", tr: "LA-eh", en: "barks", pic: "🐕" },
+  { id: "t-gotvi", bg: "готви", tr: "GOT-vee", en: "cooks", pic: "🍳" }
 ];
 window.TILES.forEach(function (t) { t.topic = "tiles"; t.tile = true; });
 
@@ -122,5 +153,97 @@ window.PHRASES = [
   { id: "z4", topic: "st-party", bg: "Мама и татко носят подарък.",     tr: "MA-ma ee TAT-ko NO-syat po-DA-ruk",        en: "Mum and Dad bring a present.",       scene: ["👩", "👨", "🎁"] },
   { id: "z5", topic: "st-party", bg: "В подаръка има китара!",          tr: "v po-DA-ru-ka EE-ma kee-TA-ra",            en: "There is a guitar in the present!",  scene: ["🎁", "🎸"] },
   { id: "z6", topic: "st-party", bg: "Мария пее и танцува.",           tr: "ma-REE-ya PEH-eh ee tan-TSOO-va",            en: "Maria sings and dances.",           scene: [{ doll: "zvezda" }, "🎤", "💃"] },
-  { id: "z7", topic: "st-party", bg: "Мария е много весела!",          tr: "ma-REE-ya eh MNO-go VEH-seh-la",             en: "Maria is very happy!",              scene: [{ doll: "zvezda" }, "😀"] }
+  { id: "z7", topic: "st-party", bg: "Мария е много весела!",          tr: "ma-REE-ya eh MNO-go VEH-seh-la",             en: "Maria is very happy!",              scene: [{ doll: "zvezda" }, "😀"] },
+  /* Stage 2: Big and small (added 2026-12-20) */
+  { id: "p-big-dog", topic: "ph-size", bg: "голямо куче", tr: "go-LYA-mo KOO-cheh", en: "a big dog", parts: ["t-golyamo", "dog"], scene: ["🐕"] },
+  { id: "p-small-dog", topic: "ph-size", bg: "малко куче", tr: "MAL-ko KOO-cheh", en: "a small dog", parts: ["t-malko", "dog"], scene: ["🐶"] },
+  { id: "p-big-cat", topic: "ph-size", bg: "голяма котка", tr: "go-LYA-ma KOT-ka", en: "a big cat", parts: ["t-golyama", "cat"], scene: ["🐈"] },
+  { id: "p-small-cat", topic: "ph-size", bg: "малка котка", tr: "MAL-ka KOT-ka", en: "a small cat", parts: ["t-malka", "cat"], scene: ["🐱"] },
+  { id: "p-big-elephant", topic: "ph-size", bg: "голям слон", tr: "go-LYAM slon", en: "a big elephant", parts: ["t-golyam", "elephant"], scene: ["🐘"] },
+  { id: "p-small-elephant", topic: "ph-size", bg: "малък слон", tr: "MA-luk slon", en: "a small elephant", parts: ["t-malak", "elephant"], scene: ["🐘"] },
+  { id: "p-big-ball", topic: "ph-size", bg: "голяма топка", tr: "go-LYA-ma TOP-ka", en: "a big ball", parts: ["t-golyama", "ball"], scene: ["⚽"] },
+  { id: "p-small-ball", topic: "ph-size", bg: "малка топка", tr: "MAL-ka TOP-ka", en: "a small ball", parts: ["t-malka", "ball"], scene: ["⚾"] },
+  { id: "p-big-house", topic: "ph-size", bg: "голяма къща", tr: "go-LYA-ma KUSH-ta", en: "a big house", parts: ["t-golyama", "house"], scene: ["🏠"] },
+  { id: "p-small-house", topic: "ph-size", bg: "малка къща", tr: "MAL-ka KUSH-ta", en: "a small house", parts: ["t-malka", "house"], scene: ["🏡"] },
+  /* Stage 3: What are they doing? (added 2026-12-20) */
+  { id: "s-bird-flies", topic: "se-do", bg: "Птицата лети.", tr: "PTEE-tsa-ta leh-TEE", en: "The bird is flying.", parts: ["t-ptitsata", "t-leti"], scene: ["🐦", "🕊️"] },
+  { id: "s-horse-runs", topic: "se-do", bg: "Конят тича.", tr: "KO-nyat TEE-cha", en: "The horse is running.", parts: ["t-konyat", "t-ticha"], scene: ["🐴", "🏃"] },
+  { id: "s-monkey-eats", topic: "se-do", bg: "Маймуната яде банан.", tr: "may-MOO-na-ta ya-DEH ba-NAN", en: "The monkey is eating a banana.", parts: ["t-maymunata", "t-yade", "banana"], scene: ["🐵", "🍌"] },
+  { id: "s-bear-sleeps", topic: "se-do", bg: "Мечката спи.", tr: "MECH-ka-ta spee", en: "The bear is sleeping.", parts: ["t-mechkata", "t-spi"], scene: ["🐻", "💤"] },
+  { id: "s-elephant-drinks", topic: "se-do", bg: "Слонът пие вода.", tr: "SLO-nut PEE-eh vo-DA", en: "The elephant is drinking water.", parts: ["t-slonat", "t-pie", "water"], scene: ["🐘", "💧"] },
+  { id: "s-grandpa-reads", topic: "se-do", bg: "Дядо чете книга.", tr: "DYA-do cheh-TEH KNEE-ga", en: "Grandpa is reading a book.", parts: ["grandpa", "t-chete", "book"], scene: ["👴", "📖"] },
+  { id: "s-baby-cries", topic: "se-do", bg: "Бебето плаче.", tr: "BEH-beh-to PLA-cheh", en: "The baby is crying.", parts: ["t-bebeto", "t-plache"], scene: ["👶", "😭"] },
+  { id: "s-dolphin-jumps", topic: "se-do", bg: "Делфинът скача.", tr: "del-FEE-nut SKA-cha", en: "The dolphin is jumping.", parts: ["t-delfinat", "t-skacha"], scene: ["🐬", "💦"] },
+  { id: "s-dog-barks", topic: "se-do", bg: "Кучето лае.", tr: "KOO-cheh-to LA-eh", en: "The dog is barking.", parts: ["t-kucheto", "t-lae"], scene: ["🐶", "🔊"] },
+  { id: "s-mum-cooks", topic: "se-do", bg: "Мама готви.", tr: "MA-ma GOT-vee", en: "Mum is cooking.", parts: ["mum", "t-gotvi"], scene: ["👩", "🍳"] },
+  /* Stage 4: story "Rainy day" (added 2026-12-20) */
+  { id: "r1", topic: "st-rain", bg: "Навън вали дъжд.", tr: "na-VUN va-LEE duzhd", en: "It is raining outside.", scene: ["🌧️"] },
+  { id: "r2", topic: "st-rain", bg: "Ники обува ботуши.", tr: "NEE-kee o-BOO-va bo-TOO-shee", en: "Niki puts on his boots.", scene: ["👢"] },
+  { id: "r3", topic: "st-rain", bg: "Ники взима чадър.", tr: "NEE-kee VZEE-ma cha-DUR", en: "Niki takes an umbrella.", scene: ["☂️"] },
+  { id: "r4", topic: "st-rain", bg: "Ники скача в локвата.", tr: "NEE-kee SKA-cha v LOK-va-ta", en: "Niki jumps in the puddle.", scene: ["💦"] },
+  { id: "r5", topic: "st-rain", bg: "Слънцето излиза.", tr: "SLUN-tse-to iz-LEE-za", en: "The sun comes out.", scene: ["☀️"] },
+  { id: "r6", topic: "st-rain", bg: "Има дъга!", tr: "EE-ma du-GA", en: "There is a rainbow!", scene: ["🌈"] },
+  /* Stage 4: story "At the zoo" (added 2026-12-20) */
+  { id: "o1", topic: "st-zoo", bg: "Ема и дядо отиват в зоопарка.", tr: "EH-ma ee DYA-do o-TEE-vat v zo-o-PAR-ka", en: "Ema and Grandpa go to the zoo.", scene: ["🎟️"] },
+  { id: "o2", topic: "st-zoo", bg: "Лъвът спи на слънце.", tr: "lu-VUT spee na SLUN-tseh", en: "The lion sleeps in the sun.", scene: ["🦁"] },
+  { id: "o3", topic: "st-zoo", bg: "Маймуната скача.", tr: "may-MOO-na-ta SKA-cha", en: "The monkey jumps.", scene: ["🐵"] },
+  { id: "o4", topic: "st-zoo", bg: "Жирафът е много висок.", tr: "zhee-RA-fut eh MNO-go vee-SOK", en: "The giraffe is very tall.", scene: ["🦒"] },
+  { id: "o5", topic: "st-zoo", bg: "Слонът пие вода.", tr: "SLO-nut PEE-eh vo-DA", en: "The elephant drinks water.", scene: ["🐘"] },
+  { id: "o6", topic: "st-zoo", bg: "Ема обича зоопарка!", tr: "EH-ma o-BEE-cha zo-o-PAR-ka", en: "Ema loves the zoo!", scene: ["❤️"] },
+  /* Stage 4: story "The snowman" (added 2026-12-20) */
+  { id: "n1", topic: "st-snow", bg: "Вали сняг.", tr: "va-LEE snyag", en: "It is snowing.", scene: ["❄️"] },
+  { id: "n2", topic: "st-snow", bg: "Иво и Лили излизат навън.", tr: "EE-vo ee LEE-lee iz-LEE-zat na-VUN", en: "Ivo and Lili go outside.", scene: ["🧤"] },
+  { id: "n3", topic: "st-snow", bg: "Те правят снежен човек.", tr: "teh PRA-vyat SNEH-zhen cho-VEK", en: "They make a snowman.", scene: ["⛄"] },
+  { id: "n4", topic: "st-snow", bg: "Лили слага шапка на снежния човек.", tr: "LEE-lee SLA-ga SHAP-ka na SNEZH-nee-ya cho-VEK", en: "Lili puts a hat on the snowman.", scene: ["🎩"] },
+  { id: "n5", topic: "st-snow", bg: "Иво слага морков за нос.", tr: "EE-vo SLA-ga MOR-kov za nos", en: "Ivo puts a carrot for a nose.", scene: ["🥕"] },
+  { id: "n6", topic: "st-snow", bg: "Снежният човек се усмихва!", tr: "SNEZH-nee-yat cho-VEK seh oos-MEEH-va", en: "The snowman smiles!", scene: ["😊"] },
+  /* Stage 4: story "At the seaside" (added 2026-12-20) */
+  { id: "b1", topic: "st-beach", bg: "Тео е на морето.", tr: "TEH-o eh na mo-REH-to", en: "Teo is at the seaside.", scene: ["🏖️"] },
+  { id: "b2", topic: "st-beach", bg: "Слънцето грее.", tr: "SLUN-tse-to GREH-eh", en: "The sun is shining.", scene: ["☀️"] },
+  { id: "b3", topic: "st-beach", bg: "Тео прави пясъчен замък.", tr: "TEH-o PRA-vee PYA-su-chen ZA-muk", en: "Teo makes a sandcastle.", scene: ["🏰"] },
+  { id: "b4", topic: "st-beach", bg: "Едно раче ходи по пясъка.", tr: "ed-NO RA-cheh HO-dee po PYA-su-ka", en: "A little crab walks on the sand.", scene: ["🦀"] },
+  { id: "b5", topic: "st-beach", bg: "Тео плува в морето.", tr: "TEH-o PLOO-va v mo-REH-to", en: "Teo swims in the sea.", scene: ["🏊"] },
+  { id: "b6", topic: "st-beach", bg: "Делфин скача във водата!", tr: "del-FEEN SKA-cha vuv vo-DA-ta", en: "A dolphin jumps in the water!", scene: ["🐬"] },
+  /* Stage 4: story "The little bear" (added 2026-12-20) */
+  { id: "e1", topic: "st-bear", bg: "Това е мечето Мечо.", tr: "TO-va eh MEH-cheh-to MEH-cho", en: "This is Mecho the bear cub.", scene: ["🐻"] },
+  { id: "e2", topic: "st-bear", bg: "Мечо търси мед.", tr: "MEH-cho TUR-see med", en: "Mecho looks for honey.", scene: ["🍯"] },
+  { id: "e3", topic: "st-bear", bg: "Мечо вижда пчела.", tr: "MEH-cho VEEZH-da pcheh-LA", en: "Mecho sees a bee.", scene: ["🐝"] },
+  { id: "e4", topic: "st-bear", bg: "Пчелата лети към цвете.", tr: "pcheh-LA-ta leh-TEE kum TSVEH-teh", en: "The bee flies to a flower.", scene: ["🌼"] },
+  { id: "e5", topic: "st-bear", bg: "Мечо намира мед!", tr: "MEH-cho na-MEE-ra med", en: "Mecho finds honey!", scene: ["🍯"] },
+  { id: "e6", topic: "st-bear", bg: "Мечо е щастлив.", tr: "MEH-cho eh shtast-LEEF", en: "Mecho is happy.", scene: ["😊"] },
+  /* Stage 4: story "The new bike" (added 2026-12-20) */
+  { id: "k1", topic: "st-bike", bg: "Ния има ново колело.", tr: "NEE-ya EE-ma NO-vo ko-leh-LO", en: "Nia has a new bike.", scene: ["🚲"] },
+  { id: "k2", topic: "st-bike", bg: "Колелото е розово.", tr: "ko-leh-LO-to eh RO-zo-vo", en: "The bike is pink.", scene: ["🩷"] },
+  { id: "k3", topic: "st-bike", bg: "Татко помага на Ния.", tr: "TAT-ko po-MA-ga na NEE-ya", en: "Dad helps Nia.", scene: ["👨"] },
+  { id: "k4", topic: "st-bike", bg: "Ния пада.", tr: "NEE-ya PA-da", en: "Nia falls.", scene: ["🤕"] },
+  { id: "k5", topic: "st-bike", bg: "Ния опитва пак.", tr: "NEE-ya o-PEET-va pak", en: "Nia tries again.", scene: ["💪"] },
+  { id: "k6", topic: "st-bike", bg: "Ния кара сама!", tr: "NEE-ya KA-ra sa-MA", en: "Nia rides by herself!", scene: ["🎉"] },
+  /* Stage 4: story "In the garden" (added 2026-12-20) */
+  { id: "g1", topic: "st-garden", bg: "Боби и баба са в градината.", tr: "BO-bee ee BA-ba sa v gra-DEE-na-ta", en: "Bobi and Grandma are in the garden.", scene: ["🌻"] },
+  { id: "g2", topic: "st-garden", bg: "Баба сади моркови.", tr: "BA-ba sa-DEE MOR-ko-vee", en: "Grandma plants carrots.", scene: ["🥕"] },
+  { id: "g3", topic: "st-garden", bg: "Боби полива цветята.", tr: "BO-bee po-LEE-va tsveh-TYA-ta", en: "Bobi waters the flowers.", scene: ["🚿"] },
+  { id: "g4", topic: "st-garden", bg: "Доматите са червени.", tr: "do-MA-tee-teh sa cher-VEH-nee", en: "The tomatoes are red.", scene: ["🍅"] },
+  { id: "g5", topic: "st-garden", bg: "Боби бере ягоди.", tr: "BO-bee beh-REH YA-go-dee", en: "Bobi picks strawberries.", scene: ["🍓"] },
+  { id: "g6", topic: "st-garden", bg: "Баба и Боби ядат салата.", tr: "BA-ba ee BO-bee YA-dat sa-LA-ta", en: "Grandma and Bobi eat a salad.", scene: ["🥗"] },
+  /* Stage 4: story "The lost puppy" (added 2026-12-20) */
+  { id: "l1", topic: "st-puppy", bg: "Кученцето Рекс се изгубва.", tr: "KOO-chen-tseh-to reks seh iz-GOOB-va", en: "Rex the puppy gets lost.", scene: ["❓"] },
+  { id: "l2", topic: "st-puppy", bg: "Вики търси Рекс в парка.", tr: "VEE-kee TUR-see reks v PAR-ka", en: "Viki looks for Rex in the park.", scene: ["🔎"] },
+  { id: "l3", topic: "st-puppy", bg: "Рекс не е под пейката.", tr: "reks neh eh pod PAY-ka-ta", en: "Rex is not under the bench.", scene: ["🪑"] },
+  { id: "l4", topic: "st-puppy", bg: "Рекс не е зад дървото.", tr: "reks neh eh zad dur-VO-to", en: "Rex is not behind the tree.", scene: ["🌳"] },
+  { id: "l5", topic: "st-puppy", bg: "Ето го! Рекс е в кутията!", tr: "EH-to go! reks eh v koo-TEE-ya-ta", en: "There he is! Rex is in the box!", scene: ["📦"] },
+  { id: "l6", topic: "st-puppy", bg: "Вики прегръща Рекс.", tr: "VEE-kee preh-GRUSH-ta reks", en: "Viki hugs Rex.", scene: ["🤗"] },
+  /* Stage 4: story "The rocket" (added 2026-12-20) */
+  { id: "a1", topic: "st-rocket", bg: "Алекс е космонавт.", tr: "A-leks eh kos-mo-NAVT", en: "Alex is an astronaut.", scene: ["👨‍🚀"] },
+  { id: "a2", topic: "st-rocket", bg: "Алекс влиза в ракетата.", tr: "A-leks VLEE-za v ra-KEH-ta-ta", en: "Alex gets into the rocket.", scene: ["🚀"] },
+  { id: "a3", topic: "st-rocket", bg: "Три, две, едно... старт!", tr: "tree, dveh, ed-NO... start", en: "Three, two, one... go!", scene: ["🔥"] },
+  { id: "a4", topic: "st-rocket", bg: "Ракетата лети към Луната.", tr: "ra-KEH-ta-ta leh-TEE kum loo-NA-ta", en: "The rocket flies to the Moon.", scene: ["🌙"] },
+  { id: "a5", topic: "st-rocket", bg: "Алекс вижда звезди.", tr: "A-leks VEEZH-da zvez-DEE", en: "Alex sees stars.", scene: ["⭐"] },
+  { id: "a6", topic: "st-rocket", bg: "Алекс скача на Луната!", tr: "A-leks SKA-cha na loo-NA-ta", en: "Alex jumps on the Moon!", scene: ["🌕"] },
+  /* Stage 4: story "Bedtime" (added 2026-12-20) */
+  { id: "t1", topic: "st-bedtime", bg: "Вечер е.", tr: "VEH-cher eh", en: "It is evening.", scene: ["🌆"] },
+  { id: "t2", topic: "st-bedtime", bg: "Лора се къпе във ваната.", tr: "LO-ra seh KU-peh vuv VA-na-ta", en: "Lora has a bath.", scene: ["🛁"] },
+  { id: "t3", topic: "st-bedtime", bg: "Лора мие зъбите си.", tr: "LO-ra MEE-eh ZU-bee-teh see", en: "Lora brushes her teeth.", scene: ["🪥"] },
+  { id: "t4", topic: "st-bedtime", bg: "Мама чете приказка.", tr: "MA-ma cheh-TEH PREE-kaz-ka", en: "Mum reads a story.", scene: ["📖"] },
+  { id: "t5", topic: "st-bedtime", bg: "Лора прегръща мечето.", tr: "LO-ra preh-GRUSH-ta MEH-cheh-to", en: "Lora hugs her teddy.", scene: ["🧸"] },
+  { id: "t6", topic: "st-bedtime", bg: "Лека нощ, Лора!", tr: "LEH-ka nosht, LO-ra", en: "Good night, Lora!", scene: ["🌙"] }
 ];
