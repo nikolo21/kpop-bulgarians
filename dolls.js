@@ -322,6 +322,47 @@
     if (o.heartC) s += heart(135, Math.min(top + 14, 405), 4, o.heartC, LINE);
     return { shoes: both(s) };
   }
+
+  /* ---------- Gymnastics leotards and the Barnes school uniform (2026-12-20, Nikolay) ---------- */
+  function makeLeo(o) {
+    var id = "leo-" + o.id;
+    var s = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + o.c2 + '"/><stop offset=".55" stop-color="' + o.c + '"/><stop offset="1" stop-color="' + o.c3 + '"/></linearGradient>' +
+      '<clipPath id="' + id + '-k"><path d="M120 194 Q134 190 140 197 Q150 206 160 197 Q166 190 180 194 L179 250 Q184 286 181 314 Q162 308 150 322 Q138 308 119 314 Q116 286 121 250 Z"/></clipPath></defs>';
+    s += '<path d="M120 194 Q134 190 140 197 Q150 206 160 197 Q166 190 180 194 L179 250 Q184 286 181 314 Q162 308 150 322 Q138 308 119 314 Q116 286 121 250 Z" fill="url(#' + id + ')" ' + LINE + "/>";
+    s += '<g clip-path="url(#' + id + '-k)">' +
+      '<path d="M112 300 Q150 250 190 196" stroke="' + o.band + '" stroke-width="16" fill="none" opacity=".9"/>' +
+      '<path d="M112 312 Q152 262 194 208" stroke="#ffffff" stroke-width="2.5" fill="none" opacity=".7"/>' +
+      '<path d="M128 206 Q124 236 130 262" stroke="#ffffff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" fill="none"/>';
+    [[122, 286], [132, 276], [142, 266], [151, 254], [160, 242], [169, 230], [177, 218], [184, 206]].forEach(function (q, i) {
+      s += i % 2 ? '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.4" fill="#ffffff"/>' : sparkle(q[0], q[1], 4.5, "#ffffff");
+    });
+    s += "</g>";
+    var sl = '<path d="M123 202 Q106 240 101 272" stroke="' + o.c + '" stroke-width="20" stroke-linecap="round" fill="none"/>' +
+      '<path d="M121 206 Q107 238 103 262" stroke="#ffffff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M93 270 L110 274" stroke="' + o.band + '" stroke-width="6" stroke-linecap="round"/>';
+    return { dress: s, sleeves: both(sl) };
+  }
+  function makeSchool(o) {
+    var red = o.red, grey = o.grey;
+    /* grey tights go with the legs, under the shoes */
+    var legs = both('<path d="M137 292 L135 402" stroke="' + o.tights + '" stroke-width="21" stroke-linecap="round" fill="none"/>');
+    /* pleated skirt */
+    var s = '<path d="M121 250 L179 250 L198 322 Q150 332 102 322 Z" fill="' + grey + '" ' + LINE + "/>";
+    [112, 126, 140, 160, 174, 188].forEach(function (x) { s += '<path d="M' + (150 + (x - 150) * 0.35).toFixed(0) + " 256 L" + x + ' 325" stroke="#1d1f24" stroke-opacity=".45" stroke-width="1.6"/>'; });
+    /* white polo shirt with a collar */
+    s += '<path d="M120 194 Q134 190 140 197 Q150 206 160 197 Q166 190 180 194 L179 256 L121 256 Z" fill="#ffffff" ' + LINE + "/>" +
+      '<path d="M138 194 L150 204 L140 214 Z M162 194 L150 204 L160 214 Z" fill="#ffffff" ' + LINE + "/>" +
+      '<circle cx="150" cy="214" r="1.8" fill="#c9c9d6"/><circle cx="150" cy="224" r="1.8" fill="#c9c9d6"/>';
+    /* open red cardigan */
+    var half = '<path d="M119 194 Q130 190 138 196 L141 214 L146 286 Q131 291 117 287 Q115 250 119 194 Z" fill="' + red + '" ' + LINE + "/>" +
+      '<path d="M118 280 Q131 284 146 280" stroke="' + o.red2 + '" stroke-width="5" fill="none"/>' +
+      '<path d="M139 200 L143 230 L146 282" stroke="' + o.red2 + '" stroke-width="3" fill="none"/>' +
+      '<path d="M126 210 Q123 236 125 262" stroke="#ffffff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round" fill="none"/>';
+    s += both(half) + [236, 252, 268].map(function (y) { return '<circle cx="144" cy="' + y + '" r="2.6" fill="#f2f2f2" ' + LINE + "/>"; }).join("");
+    var sl = '<path d="M123 202 Q106 240 101 272" stroke="' + red + '" stroke-width="21" stroke-linecap="round" fill="none"/>' +
+      '<path d="M92 270 L111 274" stroke="' + o.red2 + '" stroke-width="8" stroke-linecap="round"/>';
+    return { legs: legs, dress: s, sleeves: both(sl) };
+  }
   function makeJacket(o) {
     var yb = o.len;
     var s = '<path d="M123 202 Q106 240 101 270" stroke="' + o.c + '" stroke-width="22" stroke-linecap="round" fill="none"/>' +
@@ -420,11 +461,15 @@
     { id: "dress-kpop", slot: "dress", name: "K-pop stage dress", price: 45, draw: function () { return makeGown({ id: "kpop", skirt: "bubble", c: "#1f1836", c2: "#5a3d9e", pattern: "stars", pc: "#ff4fa3", len: 310, flare: 6, neck: "halter", hem: "ruffle", trim: "#3de8c5", sash: "#ff4fa3", gem: "star" }); } },
     { id: "dress-mermaid", slot: "dress", name: "Mermaid dress", price: 50, draw: function () { return makeGown({ id: "mermaid", skirt: "aline", c: "#23a893", c2: "#8ef0d9", pattern: "scales", pc: "#d7fff6", len: 372, flare: 4, neck: "halter", hem: "ruffle", trim: "#c49bff", sash: "#c49bff" }); } },
     { id: "dress-ice", slot: "dress", name: "Ice princess", price: 55, draw: function () { return makeGown({ id: "ice", skirt: "ball", c: "#6fc8f5", c2: "#e8f8ff", pattern: "snow", pc: "#ffffff", len: 388, flare: 26, neck: "sweet", sleeve: "puff", bodice: "#bfe9ff", hem: "lace", trim: "#ffffff", sash: "#ffffff", gem: "sparkle" }); } },
+    { id: "leo-blue", slot: "dress", name: "Blue gymnastics", price: 30, draw: function () { return makeLeo({ id: "blue", c: "#1f5fff", c2: "#7fc4ff", c3: "#1438a8", band: "#5fe1ff" }); } },
+    { id: "leo-purple", slot: "dress", name: "Purple gymnastics", price: 30, draw: function () { return makeLeo({ id: "purple", c: "#7a3cff", c2: "#d2b6ff", c3: "#4a1fa8", band: "#ff7ac3" }); } },
+    { id: "uni-barnes", slot: "dress", name: "Barnes school uniform", price: 20, draw: function () { return makeSchool({ red: "#c8102e", red2: "#9c0c24", grey: "#3f4148", tights: "#62656d" }); } },
     { id: "dress-princess", slot: "dress", name: "Princess gown", price: 60, draw: function () { return makeGown({ id: "princess", skirt: "ball", c: "#a77bff", c2: "#f1e4ff", pattern: "sparkle", pc: "#ffffff", len: 392, flare: 30, bulge: 22, neck: "off", hem: "lace", trim: "#ffd23f", sash: "#ffd23f", gem: "sparkle" }); } },
 
     { id: "shoe-sneak", slot: "shoes", name: "White trainers", price: 0, draw: function () { return makeShoe2({ id: "sneak", c: "#ffffff", top: 390, lace: "#ff4fa3", panel: "#ff4fa3", sole: "#ff4fa3", soleW: 5 }); } },
     { id: "shoe-ballet", slot: "shoes", name: "Ballet flats", price: 15, draw: function () { return makeShoe2({ id: "ballet", kind: "flat", c: "#ffa6cb", c3: "#ffd6e7", bow: "#ff4fa3", sole: "#ff8cbc" }); } },
     { id: "shoe-mary", slot: "shoes", name: "Mary Janes", price: 15, draw: function () { return makeShoe2({ id: "mary", kind: "flat", c: "#d81b60", c3: "#ff6f9b", strap: "#d81b60", c2: "#ffd23f", sole: "#7a1238" }); } },
+    { id: "shoe-school", slot: "shoes", name: "School shoes", price: 10, draw: function () { return makeShoe2({ id: "school", kind: "flat", c: "#1d1b22", c3: "#4a4752", strap: "#1d1b22", c2: "#c9c9d6", sole: "#0d0c10" }); } },
     { id: "shoe-jelly", slot: "shoes", name: "Jelly sandals", price: 15, draw: function () { return makeShoe2({ id: "jelly", kind: "flat", c: "#7fe0ff", c3: "#d4f7ff", strap: "#4cc3e6", c2: "#ffffff", sole: "#3fb8e0", heartC: "#ff7ac3" }); } },
     { id: "shoe-pink", slot: "shoes", name: "Pink boots", price: 15, draw: function () { return makeShoe2({ id: "pink", c: "#ff4fa3", c3: "#ff9ccc", top: 362, heartC: "#ffffff", sole: "#ffffff" }); } },
     { id: "shoe-plat", slot: "shoes", name: "Platforms", price: 20, draw: function () { return makeShoe2({ id: "plat", c: "#1f1836", c3: "#4a3d7a", top: 380, lace: "#3de8c5", sole: "#3de8c5", soleW: 9 }); } },
@@ -603,7 +648,7 @@
     }]
   ];
   /* Travel stages (2026-12-20, Nikolay): drawn backdrops in stagepics.js (STAGE_PICS), with a soft floor under the star */
-  [["stage-london", "London", 35], ["stage-srilanka", "Sri Lanka", 35], ["stage-safari", "Safari", 40],
+  [["stage-london", "London", 35], ["stage-srilanka", "Sri Lanka", 35], ["stage-safari", "African safari", 40],
    ["stage-greece", "Greek sea", 35], ["stage-ski", "Ski Bulgaria", 40], ["stage-lithuania", "Lithuania garden", 35]].forEach(function (t) {
     MORE_STAGES.push([t[0], t[1], t[2], function () {
       return '<rect width="300" height="460" fill="#8fd3ff"/>';  /* replaced by the drawn backdrop below */
