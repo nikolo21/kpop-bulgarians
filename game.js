@@ -518,6 +518,7 @@
     onVoice: function (snap) {
       if (snap.metadata && snap.metadata.hasPendingWrites) return;
       if (snap.exists) { this.vidx = clone(snap.data().v || {}); this.refresh(); }
+      if (!(snap.metadata && snap.metadata.fromCache)) Clips.upload();
     },
     /* save one profile in the app, a short time after the last change */
     push: function (id) {
@@ -590,9 +591,32 @@
     },
     remove: function (id) {
       delete this.mem[id]; Rec.del(id);
-      if (!Sync.db) { delete G.localClips[id]; saveLocal(); return Promise.resolve(); }
+      /* also remove a copy saved only on this device, or the word still shows "Saved" (Nikolay, 2026-12-20) */
+      if (G.localClips && G.localClips[id]) { delete G.localClips[id]; saveLocal(); }
+      if (!Sync.db) return Promise.resolve();
       delete Sync.vidx[id];
       return Sync.db.doc("voice/" + id).delete().then(function () { return Clips.commit(); });
+    },
+    /* Recordings saved on this device while the app was not connected: move them into the app,
+       so every device has them (Nikolay, 2026-12-20). */
+    upload: function () {
+      var self = this, lc = G.localClips || {}, ids = Object.keys(lc);
+      if (!Sync.db || self.uploading || !ids.length) return;
+      self.uploading = true;
+      var moved = 0, i = 0;
+      var next = function () {
+        if (i >= ids.length) {
+          self.uploading = false; saveLocal();
+          return (moved ? self.commit() : Promise.resolve()).catch(function () {}).then(function () { Sync.refresh(); });
+        }
+        var id = ids[i++], t = lc[id];
+        if (Sync.vidx[id]) { delete lc[id]; return next(); }  /* the app already has a recording for this word */
+        return Rec.get(id).then(function (c) {
+          if (!c || !c.wav) { delete lc[id]; return; }  /* the sound is gone from this device */
+          return Sync.db.doc("voice/" + id).set({ wav: bufToB64(c.wav), ms: c.ms || 0, t: t }).then(function () { Sync.vidx[id] = t; delete lc[id]; moved++; });
+        }).catch(function () {}).then(next);
+      };
+      next();
     },
     /* write the list of recorded words. Call one time after a group of saves. */
     commit: function () { return Sync.db ? Sync.db.doc("meta/voice").set({ v: clone(Sync.vidx) }) : Promise.resolve(); }
@@ -1969,7 +1993,11 @@
     stPlayNew: function (b) { var c = P.batch && P.batch[+b.dataset.i]; if (c) { stopSound(); playClip(c); } },
     stDrop: function (b) { if (P.batch) { P.batch.splice(+b.dataset.i, 1); renderStudio(); } },
     stClear: function () { P.batch = null; P.msg = ""; renderStudio(); },
-    stDel: function (b) { var id = b.dataset.id; Clips.remove(id).catch(function () {}).then(function () { P.msg = "Removed."; if (view === "studio") renderStudio(); }); },
+    stDel: function (b) {
+      var id = b.dataset.id;
+      Clips.remove(id).then(function () { P.msg = "Removed."; }, function () { P.msg = "The recording was not removed. Check the connection and try again."; })
+        .then(function () { if (view === "studio") renderStudio(); });
+    },
     stSave: function () {
       var ws = studioWords(P.topic), clips = P.batch;
       /* fewer parts than words is fine: part 1 goes to word 1 and so on; the other words keep what they have (Nikolay, 2026-12-20) */
