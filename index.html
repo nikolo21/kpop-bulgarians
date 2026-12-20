@@ -29,7 +29,10 @@
 <script src="game.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  /* an update: when the new version takes over, reload once so the new files show at once */
+  var hadOld = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadOld && !reloaded) { reloaded = true; location.reload(); } });
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").then(function (r) { r.update(); }).catch(function () {}); });
 }
 </script>
 </body>
