@@ -174,6 +174,154 @@
     if (o.star) s += star(136, top + 14, 6, o.c2);
     return { shoes: both(s) };
   }
+  /* ---------- Gowns (2026-12-20): richer dresses with a bodice, a shaped skirt, shine, folds, hem trim, sash and pattern ----------
+     o: id, c (main), c2 (lighter, for the gradient), trim, sash, skirt ("aline" | "ball" | "tutu" | "tier" | "bubble"),
+        len (hem y), neck ("round" | "sweet" | "off" | "halter"), sleeve (null | "puff" | "cap"), hem ("scallop" | "lace" | "ruffle" | null),
+        pattern ("dots" | "stars" | "hearts" | "sparkle" | "flowers" | "scales" | "rainbow" | "snow" | "berries" | "butterflies"), pc (pattern colour) */
+  function hemPoints(x1, x2, y, bulge, n) {
+    var pts = [], i, t;
+    for (i = 0; i <= n; i++) { t = i / n; pts.push([x1 + (x2 - x1) * t, y + Math.sin(t * Math.PI) * bulge]); }
+    return pts;
+  }
+  function scallops(pts, r, fill, extra) {
+    var d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1), i;
+    for (i = 1; i < pts.length; i++) d += " A" + r + " " + r + " 0 0 0 " + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+    return '<path d="' + d + '" fill="' + fill + '" ' + (extra || "") + "/>";
+  }
+  function skirtPath(o) {
+    var y = o.len, f = o.flare, b = o.bulge;
+    if (o.skirt === "ball") return "M123 248 C106 262 " + (92 - f * 0.4) + " 300 " + (80 - f) + " " + y + " Q150 " + (y + b) + " " + (220 + f) + " " + y + " C" + (208 + f * 0.4) + " 300 194 262 177 248 Z";
+    if (o.skirt === "bubble") return "M123 248 C100 262 " + (88 - f) + " " + (y - 30) + " " + (104 - f * 0.3) + " " + y + " Q150 " + (y + b) + " " + (196 + f * 0.3) + " " + y + " C" + (212 + f) + " " + (y - 30) + " 200 262 177 248 Z";
+    return "M123 248 L" + (96 - f) + " " + y + " Q150 " + (y + b) + " " + (204 + f) + " " + y + " L177 248 Z";
+  }
+  function skirtX(o) {
+    var f = o.flare;
+    if (o.skirt === "ball") return [80 - f, 220 + f];
+    if (o.skirt === "bubble") return [104 - f * 0.3, 196 + f * 0.3];
+    return [96 - f, 204 + f];
+  }
+  function bow(cx, cy, s, c, c2) {
+    return '<path d="M' + cx + " " + cy + " C" + (cx - s * 1.6) + " " + (cy - s * 1.2) + " " + (cx - s * 1.8) + " " + (cy + s * 1.1) + " " + cx + " " + cy +
+      " C" + (cx + s * 1.8) + " " + (cy + s * 1.1) + " " + (cx + s * 1.6) + " " + (cy - s * 1.2) + " " + cx + " " + cy + 'Z" fill="' + c + '" ' + LINE + "/>" +
+      '<path d="M' + (cx - 2) + " " + (cy + 2) + " L" + (cx - s * 0.7) + " " + (cy + s * 1.9) + " M" + (cx + 2) + " " + (cy + 2) + " L" + (cx + s * 0.7) + " " + (cy + s * 1.9) + '" stroke="' + c + '" stroke-width="' + (s * 0.45).toFixed(1) + '" stroke-linecap="round"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (s * 0.38).toFixed(1) + '" fill="' + (c2 || c) + '" ' + LINE + "/>";
+  }
+  function butterfly(cx, cy, s, c) {
+    return '<g transform="translate(' + cx + " " + cy + ')"><ellipse cx="' + (-s * 0.55) + '" cy="' + (-s * 0.3) + '" rx="' + (s * 0.6) + '" ry="' + (s * 0.45) + '" fill="' + c + '"/><ellipse cx="' + (s * 0.55) + '" cy="' + (-s * 0.3) + '" rx="' + (s * 0.6) + '" ry="' + (s * 0.45) + '" fill="' + c + '"/>' +
+      '<ellipse cx="' + (-s * 0.4) + '" cy="' + (s * 0.35) + '" rx="' + (s * 0.4) + '" ry="' + (s * 0.32) + '" fill="' + c + '"/><ellipse cx="' + (s * 0.4) + '" cy="' + (s * 0.35) + '" rx="' + (s * 0.4) + '" ry="' + (s * 0.32) + '" fill="' + c + '"/><rect x="-1" y="' + (-s * 0.6) + '" width="2" height="' + (s * 1.2) + '" rx="1" fill="#3b1a5c"/></g>';
+  }
+  function patternMarks(o, x1, x2, y1, y2) {
+    var s = "", rows = 6, cols = 7, r, c, x, y, k = 0, pc = o.pc || "#ffffff";
+    if (o.pattern === "rainbow") {
+      var rc = ["#ff5f6d", "#ff9a3d", "#ffd23f", "#5fd66b", "#4ea8ff", "#9b6bff"], h = (y2 - y1) / 6;
+      rc.forEach(function (col, i) { s += '<rect x="' + (x1 - 20) + '" y="' + (y1 + i * h).toFixed(1) + '" width="' + (x2 - x1 + 40) + '" height="' + (h + 1).toFixed(1) + '" fill="' + col + '" opacity=".9"/>'; });
+      return s;
+    }
+    if (o.pattern === "scales") {
+      for (y = y1; y < y2 + 10; y += 9) for (x = x1 - 10 + ((y / 9) % 2) * 6; x < x2 + 10; x += 12)
+        s += '<path d="M' + (x - 6) + " " + y + " A6 6 0 0 0 " + (x + 6) + " " + y + '" stroke="' + pc + '" stroke-width="1.6" fill="none" opacity=".75"/>';
+      return s;
+    }
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      x = x1 + (c + (r % 2 ? 0.5 : 0)) * (x2 - x1) / (cols - 1); y = y1 + r * (y2 - y1) / (rows - 1); k++;
+      if (o.pattern === "dots") s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.6" fill="' + pc + '"/>';
+      else if (o.pattern === "stars") s += star(x, y, k % 3 ? 3.8 : 5.5, pc);
+      else if (o.pattern === "hearts") s += heart(x, y, 3.6, pc);
+      else if (o.pattern === "sparkle") { if (k % 2) s += sparkle(x, y, k % 3 ? 3.5 : 6, pc); }
+      else if (o.pattern === "flowers") { if (k % 2) s += flower(x, y, 4, k % 4 === 1 ? pc : "#ffffff", "#ff9a3d"); }
+      else if (o.pattern === "snow") { if (k % 2) s += '<g stroke="' + pc + '" stroke-width="1.4" stroke-linecap="round"><path d="M' + (x - 4) + " " + y + " L" + (x + 4) + " " + y + " M" + (x - 2) + " " + (y - 3.5) + " L" + (x + 2) + " " + (y + 3.5) + " M" + (x - 2) + " " + (y + 3.5) + " L" + (x + 2) + " " + (y - 3.5) + '"/></g>'; }
+      else if (o.pattern === "berries") { if (k % 2) s += '<path d="M' + x + " " + (y + 5) + " Q" + (x - 5) + " " + (y - 1) + " " + x + " " + (y - 3) + " Q" + (x + 5) + " " + (y - 1) + " " + x + " " + (y + 5) + 'Z" fill="#ff3d5e"/><path d="M' + (x - 2.5) + " " + (y - 3) + " L" + x + " " + (y - 5.5) + " L" + (x + 2.5) + " " + (y - 3) + '" fill="#4fbf5a"/>'; }
+      else if (o.pattern === "butterflies") { if (k % 3 === 1) s += butterfly(x, y, 6, k % 2 ? pc : "#ffffff"); }
+    }
+    return s;
+  }
+  function makeGown(o) {
+    var id = "gw-" + o.id, L = {}, y = o.len;
+    o.flare = o.flare || 0; o.bulge = o.bulge === undefined ? 16 : o.bulge;
+    var c2 = o.c2 || o.c, trim = o.trim || "#ffffff", sash = o.sash || trim;
+    var defs = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + o.c + '"/></linearGradient>' +
+      '<clipPath id="' + id + '-k"><path d="' + skirtPath(o) + '"/></clipPath>' +
+      '<clipPath id="' + id + '-b"><path d="M121 196 L179 196 L178 252 L122 252 Z"/></clipPath></defs>';
+    var fill = 'url(#' + id + ')', xs = skirtX(o), s = defs;
+    /* skirt */
+    if (o.skirt === "tutu") {
+      var layers = [[trim, 1, 0], [c2, 0.95, 6], [o.c, 0.92, 12]], tu = "";
+      layers.forEach(function (lay, i) {
+        var yy = y - i * 10, w = 66 - i * 7, d = "M" + (150 - w) + " " + yy, n = 14, k;
+        for (k = 1; k <= n; k++) { var x = 150 - w + (2 * w) * k / n; d += " L" + (x - w / n).toFixed(1) + " " + (yy + (k % 2 ? 8 : 2)) + " L" + x.toFixed(1) + " " + yy; }
+        tu += '<path d="M123 248 L' + (150 - w) + " " + yy + " " + d.slice(d.indexOf("L")) + ' L177 248 Z" fill="' + lay[0] + '" fill-opacity="' + lay[1] + '" ' + LINE + "/>";
+      });
+      s += tu;
+    } else if (o.skirt === "tier") {
+      var tiers = 3, top = 250, step = (y - top) / tiers, t;
+      for (t = tiers - 1; t >= 0; t--) {
+        var yb2 = top + step * (t + 1), w2 = 30 + (t + 1) * ((xs[1] - xs[0]) / 2 - 30) / tiers;
+        var pts = hemPoints(150 - w2, 150 + w2, yb2, 8, 10);
+        s += '<path d="M' + (150 - 27 - t * 4) + " " + (top + step * t - 2) + " L" + (150 - w2) + " " + yb2 + " L" + (150 + w2) + " " + yb2 + " L" + (150 + 27 + t * 4) + " " + (top + step * t - 2) + ' Z" fill="' + (t % 2 ? c2 : o.c) + '" ' + LINE + "/>" + scallops(pts, 7, t % 2 ? c2 : o.c, LINE);
+      }
+    } else {
+      s += '<path d="' + skirtPath(o) + '" fill="' + fill + '" ' + LINE + "/>";
+      s += '<g clip-path="url(#' + id + '-k)">' + (o.pattern ? patternMarks(o, xs[0] + 8, xs[1] - 8, 262, y - 6) : "") +
+        /* folds and shine */
+        '<path d="M138 256 Q130 ' + (y - 40) + " " + (118 - o.flare * 0.5) + " " + (y + 8) + " M162 256 Q170 " + (y - 40) + " " + (182 + o.flare * 0.5) + " " + (y + 8) + " M150 258 L150 " + (y + 10) + '" stroke="#3b1a5c" stroke-opacity=".12" stroke-width="3" fill="none"/>' +
+        '<path d="M130 256 Q114 ' + (y - 50) + " " + (104 - o.flare * 0.6) + " " + (y - 4) + '" stroke="#ffffff" stroke-opacity=".38" stroke-width="7" stroke-linecap="round" fill="none"/></g>';
+      if (o.hem === "scallop") s += scallops(hemPoints(xs[0], xs[1], y, o.bulge * 0.95, 12), 9, trim, LINE);
+      else if (o.hem === "lace") { var lp = hemPoints(xs[0] + 2, xs[1] - 2, y - 2, o.bulge * 0.95, 14); s += lp.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] + 3).toFixed(1) + '" r="4.2" fill="' + trim + '" ' + LINE + "/>"; }).join(""); }
+      else if (o.hem === "ruffle") s += '<path d="M' + xs[0] + " " + y + " Q150 " + (y + o.bulge) + " " + xs[1] + " " + y + '" stroke="' + trim + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 9" fill="none"/><path d="M' + xs[0] + " " + y + " Q150 " + (y + o.bulge) + " " + xs[1] + " " + y + '" stroke="' + trim + '" stroke-width="4" fill="none"/>';
+      else s += '<path d="M' + xs[0] + " " + y + " Q150 " + (y + o.bulge) + " " + xs[1] + " " + y + '" stroke="' + trim + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    }
+    /* bodice */
+    var neck = o.neck || "round", bod;
+    if (neck === "sweet") bod = "M123 208 Q131 199 140 205 Q147 210 150 214 Q153 210 160 205 Q169 199 177 208 L178 252 L122 252 Z";
+    else if (neck === "off") bod = "M121 210 Q150 202 179 210 L178 252 L122 252 Z";
+    else if (neck === "halter") bod = "M126 206 L143 182 L157 182 L174 206 L178 252 L122 252 Z";
+    else bod = "M121 196 Q134 190 141 197 Q150 206 159 197 Q166 190 179 196 L178 252 L122 252 Z";
+    s += '<path d="' + bod + '" fill="' + (o.bodice || fill) + '" ' + LINE + "/>";
+    s += '<g clip-path="url(#' + id + '-b)"><path d="M128 206 Q125 226 128 248" stroke="#ffffff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" fill="none"/></g>';
+    if (neck === "sweet") s += '<path d="M128 203 L126 192 M172 203 L174 192" stroke="' + (o.bodice || o.c) + '" stroke-width="4" stroke-linecap="round"/>';
+    if (neck === "off") s += '<path d="M106 207 Q150 196 194 207" stroke="' + trim + '" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M106 207 Q150 196 194 207" stroke="#3b1a5c" stroke-opacity=".2" stroke-width="1.5" stroke-dasharray="2 6" fill="none"/>';
+    if (neck === "round") s += '<path d="M134 194 Q141 199 150 206 Q159 199 166 194" stroke="' + trim + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    if (neck === "halter") s += '<path d="M143 183 L157 183" stroke="' + trim + '" stroke-width="5" stroke-linecap="round"/>';
+    if (o.gem) s += (o.gem === "heart" ? heart(150, 226, 6, trim, LINE) : o.gem === "star" ? star(150, 226, 8, trim, LINE) : sparkle(150, 226, 8, trim));
+    /* waist sash and bow */
+    s += '<path d="M121 244 Q150 250 179 244 L179 255 Q150 261 121 255 Z" fill="' + sash + '" ' + LINE + "/>";
+    if (o.bow !== false) s += bow(o.bowX || 164, 251, 10, sash, o.bowMid || "#ffffff");
+    L.dress = s;
+    /* sleeves (over the arms) */
+    if (o.sleeve === "puff") L.sleeves = both('<path d="M121 197 C104 194 98 214 106 224 C112 230 124 226 128 214 Z" fill="' + (o.bodice || c2) + '" ' + LINE + '/><path d="M106 222 Q116 228 126 220" stroke="' + trim + '" stroke-width="3" fill="none" stroke-linecap="round"/>');
+    else if (o.sleeve === "cap") L.sleeves = both('<path d="M120 196 Q105 200 102 216 L121 222 L128 206 Z" fill="' + (o.bodice || o.c) + '" ' + LINE + "/>");
+    else if (neck === "off") L.sleeves = both('<path d="M108 204 C98 206 98 222 106 226 C114 229 122 222 121 210 Z" fill="' + trim + '" ' + LINE + "/>");
+    return L;
+  }
+
+  /* ---------- Shoes (2026-12-20): left foot, the mirror makes the right one. Toe points out (left). Foot: x 117-147, y 398-415. ---------- */
+  function makeShoe2(o) {
+    var s = "", c = o.c, c2 = o.c2 || "#ffffff", top = o.top || 396, sole = o.sole || "#ffffff", g = "sh-" + o.id;
+    s += '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (o.c3 || c) + '"/><stop offset="1" stop-color="' + c + '"/></linearGradient></defs>';
+    var f = "url(#" + g + ")";
+    if (o.heel) s += '<path d="M139 412 L147 412 L146 422 L141 422 Z" fill="' + (o.heelC || c2) + '" ' + LINE + "/>";
+    if (o.wheels) s += '<rect x="113" y="414" width="36" height="5" rx="2.5" fill="#c9c3e0" ' + LINE + "/>" + [119, 133, 145].map(function (x) { return '<circle cx="' + x + '" cy="421" r="5" fill="' + o.wheels + '" ' + LINE + '/><circle cx="' + x + '" cy="421" r="1.8" fill="#fff"/>'; }).join("");
+    /* the shoe */
+    if (o.kind === "flat") {
+      s += '<path d="M118 405 Q123 397 136 398 Q143 398 147 400 L147 410 Q147 415 141 415 L119 415 Q111 412 118 405 Z" fill="' + f + '" ' + LINE + "/>" +
+        '<path d="M124 401 Q133 405 146 402" stroke="' + c2 + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    } else {
+      /* boot or trainer: shaft from top down to the foot */
+      s += '<path d="M125 ' + top + " L147 " + top + " L147 409 Q147 415 141 415 L119 415 Q109 412 116 404 Q120 399 126 398 Z" + '" fill="' + f + '" ' + LINE + "/>";
+    }
+    s += '<path d="M115 412 Q114 417 120 417 L143 417 Q148 417 148 412" stroke="' + sole + '" stroke-width="' + (o.soleW || 4) + '" fill="none" stroke-linecap="round"/>';
+    if (o.shine !== false) s += '<path d="M121 405 Q125 401 131 401" stroke="#ffffff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    if (o.strap) s += '<path d="M128 400 Q137 397 147 397" stroke="' + o.strap + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="141" cy="398" r="2.2" fill="' + c2 + '" ' + LINE + "/>";
+    if (o.bow) s += bow(125, 401, 4.2, o.bow, o.bow);
+    if (o.lace) for (var yy = Math.max(top + 6, 386); yy < 404; yy += 6) s += '<path d="M131 ' + yy + " L144 " + (yy - 1) + '" stroke="' + o.lace + '" stroke-width="2.2" stroke-linecap="round"/>';
+    if (o.panel) s += '<path d="M118 410 Q130 404 147 406" stroke="' + o.panel + '" stroke-width="4" fill="none"/>';
+    if (o.fur) s += [124, 131, 138, 145].map(function (x, i) { return '<circle cx="' + x + '" cy="' + (top + (i % 2 ? 1 : -1)) + '" r="5.5" fill="' + o.fur + '" ' + LINE + "/>"; }).join("");
+    if (o.dots) for (var dy = top + 8; dy < 404; dy += 9) s += '<circle cx="' + (132 + ((dy / 9) % 2) * 8) + '" cy="' + dy + '" r="2.4" fill="' + o.dots + '"/>';
+    if (o.star) s += star(136, Math.min(top + 14, 404), 5.5, o.star, LINE);
+    if (o.sparkles) s += sparkle(123, 407, 3, "#ffffff") + sparkle(140, 404, 2.5, "#ffffff") + sparkle(132, 411, 2, "#ffffff");
+    if (o.heartC) s += heart(135, Math.min(top + 14, 405), 4, o.heartC, LINE);
+    return { shoes: both(s) };
+  }
   function makeJacket(o) {
     var yb = o.len;
     var s = '<path d="M123 202 Q106 240 101 270" stroke="' + o.c + '" stroke-width="22" stroke-linecap="round" fill="none"/>' +
@@ -259,14 +407,35 @@
       return { bottom: s + '<rect x="121" y="248" width="58" height="10" rx="5" fill="#ffffff" ' + LINE + "/>" };
     } },
 
-    { id: "dress-star",  slot: "dress", name: "Star dress",  price: 25, draw: function () { return makeDress({ len: 318, flare: 6, c: "#ff7ac3", c2: "#ffffff", sleeve: "short", extra: star(150, 224, 11, "#ffd23f", LINE) + star(120, 296, 7, "#ffd23f") + star(180, 296, 7, "#ffd23f") + star(150, 308, 7, "#ffd23f") }); } },
-    { id: "dress-night", slot: "dress", name: "Night dress", price: 35, draw: function () { return makeDress({ len: 340, flare: 10, c: "#2a2470", c2: "#58e6ff", extra: sparkle(132, 286, 7, "#fff") + sparkle(170, 306, 9, "#fff") + sparkle(150, 222, 8, "#fff") + sparkle(110, 322, 6, "#fff") + sparkle(190, 328, 5, "#fff") }); } },
-    { id: "dress-rose",  slot: "dress", name: "Rose gown",   price: 40, draw: function () { return makeDress({ len: 372, flare: 22, c: "#e0245e", c2: "#ffc93a", sleeve: "short", extra: heart(150, 222, 9, "#ffc93a", LINE) + '<path d="M96 330 Q150 350 204 330" stroke="#ff8fb3" stroke-width="5" fill="none"/><path d="M84 352 Q150 372 216 352" stroke="#ff8fb3" stroke-width="5" fill="none"/>' }); } },
+    { id: "dress-star", slot: "dress", name: "Star dress", price: 25, draw: function () { return makeGown({ id: "star", skirt: "aline", c: "#ff5fae", c2: "#ffb3d9", pattern: "stars", pc: "#ffd23f", len: 322, flare: 8, neck: "round", sleeve: "puff", hem: "scallop", trim: "#ffffff", sash: "#ffd23f", gem: "star" }); } },
+    { id: "dress-dots", slot: "dress", name: "Polka dots", price: 25, draw: function () { return makeGown({ id: "dots", skirt: "bubble", c: "#ff5f6d", c2: "#ff9a9a", pattern: "dots", pc: "#ffffff", len: 318, flare: 8, neck: "round", sleeve: "cap", sash: "#1f1836", trim: "#ffffff" }); } },
+    { id: "dress-sun", slot: "dress", name: "Sunflower dress", price: 30, draw: function () { return makeGown({ id: "sun", skirt: "aline", c: "#ffc93a", c2: "#fff1a6", pattern: "flowers", pc: "#ff9a3d", len: 330, flare: 10, neck: "round", sleeve: "puff", hem: "scallop", trim: "#ffffff", sash: "#5fd66b" }); } },
+    { id: "dress-berry", slot: "dress", name: "Strawberry dress", price: 30, draw: function () { return makeGown({ id: "berry", skirt: "aline", c: "#ffadc4", c2: "#ffe3ec", pattern: "berries", len: 326, flare: 8, neck: "round", sleeve: "puff", hem: "lace", trim: "#ffffff", sash: "#ff3d5e" }); } },
+    { id: "dress-night", slot: "dress", name: "Night dress", price: 35, draw: function () { return makeGown({ id: "night", skirt: "ball", c: "#241e6b", c2: "#5b4bd1", pattern: "sparkle", pc: "#ffffff", len: 350, flare: 12, neck: "off", hem: "lace", trim: "#58e6ff", sash: "#58e6ff" }); } },
+    { id: "dress-ballet", slot: "dress", name: "Ballerina tutu", price: 35, draw: function () { return makeGown({ id: "ballet", skirt: "tutu", c: "#ff8cc4", c2: "#ffc2e0", trim: "#ffe6f2", len: 310, neck: "sweet", sash: "#ffffff", bodice: "#ff9ccc" }); } },
+    { id: "dress-rose", slot: "dress", name: "Rose gown", price: 40, draw: function () { return makeGown({ id: "rose", skirt: "ball", c: "#d81b60", c2: "#ff7aa8", pattern: "hearts", pc: "#ffc0d6", len: 380, flare: 22, neck: "sweet", sleeve: "puff", hem: "ruffle", trim: "#ffc93a", sash: "#ffc93a", gem: "heart" }); } },
+    { id: "dress-ruffle", slot: "dress", name: "Ruffle party", price: 40, draw: function () { return makeGown({ id: "ruffle", skirt: "tier", c: "#ff8a3d", c2: "#ffd23f", len: 340, flare: 14, neck: "halter", sash: "#ff4fa3", trim: "#ffffff" }); } },
+    { id: "dress-butterfly", slot: "dress", name: "Butterfly dress", price: 40, draw: function () { return makeGown({ id: "butterfly", skirt: "ball", c: "#8fdcff", c2: "#e9fbff", pattern: "butterflies", pc: "#ff7ac3", len: 360, flare: 16, neck: "sweet", sleeve: "cap", hem: "scallop", trim: "#ffffff", sash: "#ff7ac3" }); } },
+    { id: "dress-rainbow", slot: "dress", name: "Rainbow dress", price: 45, draw: function () { return makeGown({ id: "rainbow", skirt: "aline", c: "#9b6bff", bodice: "#ffffff", pattern: "rainbow", len: 340, flare: 14, neck: "round", sleeve: "puff", hem: "scallop", trim: "#ffffff", sash: "#ffd23f" }); } },
+    { id: "dress-kpop", slot: "dress", name: "K-pop stage dress", price: 45, draw: function () { return makeGown({ id: "kpop", skirt: "bubble", c: "#1f1836", c2: "#5a3d9e", pattern: "stars", pc: "#ff4fa3", len: 310, flare: 6, neck: "halter", hem: "ruffle", trim: "#3de8c5", sash: "#ff4fa3", gem: "star" }); } },
+    { id: "dress-mermaid", slot: "dress", name: "Mermaid dress", price: 50, draw: function () { return makeGown({ id: "mermaid", skirt: "aline", c: "#23a893", c2: "#8ef0d9", pattern: "scales", pc: "#d7fff6", len: 372, flare: 4, neck: "halter", hem: "ruffle", trim: "#c49bff", sash: "#c49bff" }); } },
+    { id: "dress-ice", slot: "dress", name: "Ice princess", price: 55, draw: function () { return makeGown({ id: "ice", skirt: "ball", c: "#6fc8f5", c2: "#e8f8ff", pattern: "snow", pc: "#ffffff", len: 388, flare: 26, neck: "sweet", sleeve: "puff", bodice: "#bfe9ff", hem: "lace", trim: "#ffffff", sash: "#ffffff", gem: "sparkle" }); } },
+    { id: "dress-princess", slot: "dress", name: "Princess gown", price: 60, draw: function () { return makeGown({ id: "princess", skirt: "ball", c: "#a77bff", c2: "#f1e4ff", pattern: "sparkle", pc: "#ffffff", len: 392, flare: 30, bulge: 22, neck: "off", hem: "lace", trim: "#ffd23f", sash: "#ffd23f", gem: "sparkle" }); } },
 
-    { id: "shoe-sneak", slot: "shoes", name: "White trainers", price: 0,  draw: function () { return makeShoes({ top: 390, c: "#ffffff", c2: "#ff4fa3", sole: 7, lace: true }); } },
-    { id: "shoe-pink",  slot: "shoes", name: "Pink boots",     price: 15, draw: function () { return makeShoes({ top: 362, c: "#ff4fa3", c2: "#ffffff", sole: 8, star: true }); } },
-    { id: "shoe-plat",  slot: "shoes", name: "Platforms",      price: 20, draw: function () { return makeShoes({ top: 378, c: "#1f1836", c2: "#3de8c5", sole: 14, lace: true }); } },
-    { id: "shoe-gold",  slot: "shoes", name: "Gold boots",     price: 30, draw: function () { return makeShoes({ top: 344, c: "#ffc93a", c2: "#fff3b8", sole: 9, star: true }); } },
+    { id: "shoe-sneak", slot: "shoes", name: "White trainers", price: 0, draw: function () { return makeShoe2({ id: "sneak", c: "#ffffff", top: 390, lace: "#ff4fa3", panel: "#ff4fa3", sole: "#ff4fa3", soleW: 5 }); } },
+    { id: "shoe-ballet", slot: "shoes", name: "Ballet flats", price: 15, draw: function () { return makeShoe2({ id: "ballet", kind: "flat", c: "#ffa6cb", c3: "#ffd6e7", bow: "#ff4fa3", sole: "#ff8cbc" }); } },
+    { id: "shoe-mary", slot: "shoes", name: "Mary Janes", price: 15, draw: function () { return makeShoe2({ id: "mary", kind: "flat", c: "#d81b60", c3: "#ff6f9b", strap: "#d81b60", c2: "#ffd23f", sole: "#7a1238" }); } },
+    { id: "shoe-jelly", slot: "shoes", name: "Jelly sandals", price: 15, draw: function () { return makeShoe2({ id: "jelly", kind: "flat", c: "#7fe0ff", c3: "#d4f7ff", strap: "#4cc3e6", c2: "#ffffff", sole: "#3fb8e0", heartC: "#ff7ac3" }); } },
+    { id: "shoe-pink", slot: "shoes", name: "Pink boots", price: 15, draw: function () { return makeShoe2({ id: "pink", c: "#ff4fa3", c3: "#ff9ccc", top: 362, heartC: "#ffffff", sole: "#ffffff" }); } },
+    { id: "shoe-plat", slot: "shoes", name: "Platforms", price: 20, draw: function () { return makeShoe2({ id: "plat", c: "#1f1836", c3: "#4a3d7a", top: 380, lace: "#3de8c5", sole: "#3de8c5", soleW: 9 }); } },
+    { id: "shoe-rain", slot: "shoes", name: "Rain boots", price: 20, draw: function () { return makeShoe2({ id: "rain", c: "#ffc400", c3: "#fff1a6", top: 366, dots: "#ffffff", sole: "#e09a00" }); } },
+    { id: "shoe-bright", slot: "shoes", name: "Colour trainers", price: 25, draw: function () { return makeShoe2({ id: "bright", c: "#ffffff", top: 390, lace: "#4ea8ff", panel: "#5fd66b", sole: "#9b6bff", soleW: 5, star: "#ffd23f" }); } },
+    { id: "shoe-gold", slot: "shoes", name: "Gold boots", price: 30, draw: function () { return makeShoe2({ id: "gold", c: "#ffb300", c3: "#fff0a0", top: 346, star: "#ffffff", sparkles: true, sole: "#fff3b8" }); } },
+    { id: "shoe-party", slot: "shoes", name: "Party shoes", price: 30, draw: function () { return makeShoe2({ id: "party", kind: "flat", heel: true, c: "#a77bff", c3: "#e6d6ff", sparkles: true, bow: "#ffd23f", heelC: "#ffd23f", sole: "#7a4bd6" }); } },
+    { id: "shoe-fluffy", slot: "shoes", name: "Fluffy snow boots", price: 30, draw: function () { return makeShoe2({ id: "fluffy", c: "#8fdcff", c3: "#d7f6ff", top: 368, fur: "#ffffff", dots: "#ffffff", sole: "#5aa8d6" }); } },
+    { id: "shoe-cowgirl", slot: "shoes", name: "Cowgirl boots", price: 35, draw: function () { return makeShoe2({ id: "cowgirl", c: "#ff7ac3", c3: "#ffb3d9", top: 352, star: "#ffd23f", heel: true, heelC: "#a8326e", sole: "#a8326e" }); } },
+    { id: "shoe-skates", slot: "shoes", name: "Roller skates", price: 40, draw: function () { return makeShoe2({ id: "skates", c: "#ffffff", top: 372, lace: "#ff4fa3", wheels: "#ff4fa3", sole: "#ff4fa3", star: "#ffd23f" }); } },
+    { id: "shoe-crystal", slot: "shoes", name: "Crystal shoes", price: 45, draw: function () { return makeShoe2({ id: "crystal", kind: "flat", heel: true, c: "#a9e2ff", c3: "#ffffff", sparkles: true, heelC: "#d4f2ff", sole: "#7fc8ff" }); } },
 
     { id: "jak-denim",  slot: "jacket", name: "Blue jacket",  price: 15, draw: function () { return makeJacket({ len: 262, c: "#5a8fe6", c2: "#dbe9ff" }); } },
     { id: "jak-bomber", slot: "jacket", name: "Pink bomber",  price: 20, draw: function () { return makeJacket({ len: 256, c: "#ff7ac3", c2: "#7a4bd6", star: true }); } },
@@ -629,20 +798,13 @@
       for (i = 0; i <= 8; i++) { var t = i / 8, x = 134 + t * 32, y = 186 + Math.sin(t * Math.PI) * 14; s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.6" fill="#fffaf2" ' + LINE + "/>"; }
       return { neck: s };
     } },
-    { id: "perla-dress", slot: "dress", name: "Sea dress", price: 0, char: "perla", draw: function () {
-      return makeDress({ len: 352, flare: 16, c: "#4cc3e6", c2: "#ffffff", sleeve: "short",
-        extra: '<path d="M100 318 Q115 308 130 318 T160 318 T190 318 T204 316" stroke="#bff0ff" stroke-width="4" fill="none"/>' +
-          '<circle cx="150" cy="222" r="6" fill="#fffaf2" ' + LINE + '/><circle cx="128" cy="292" r="4" fill="#fffaf2"/><circle cx="172" cy="286" r="4" fill="#fffaf2"/><circle cx="150" cy="300" r="3.5" fill="#fffaf2"/>' });
-    } },
+    { id: "perla-dress", slot: "dress", name: "Sea dress", price: 0, char: "perla", draw: function () { return makeGown({ id: "perla", skirt: "aline", c: "#36b6e0", c2: "#bff0ff", pattern: "scales", pc: "#ffffff", len: 356, flare: 16, neck: "sweet", sleeve: "cap", hem: "scallop", trim: "#fffaf2", sash: "#fffaf2" }); } },
     { id: "tsveta-crown", slot: "headAcc", name: "Flower crown", price: 0, char: "tsveta", draw: function () {
       var cols = ["#ff7ac3", "#ffd23f", "#ffffff", "#ff8a3d", "#9b6bff"];
       return { headAcc: '<path d="M112 70 Q150 44 188 70" stroke="#3fae5a" stroke-width="4" fill="none"/>' +
         arcDots(function (x, y, i) { return i % 2 ? '<ellipse cx="' + x.toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" rx="5" ry="3" fill="#5fd66b" ' + LINE + "/>" : flower(x, y, 5.5, cols[(i / 2) % 5], "#ffd23f"); }) };
     } },
-    { id: "tsveta-dress", slot: "dress", name: "Garden dress", price: 0, char: "tsveta", draw: function () {
-      return makeDress({ len: 344, flare: 18, c: "#7be08c", c2: "#ff7ac3", sleeve: "short",
-        extra: flower(150, 226, 6, "#ff7ac3", "#ffd23f") + flower(122, 296, 5, "#ffffff", "#ffd23f") + flower(178, 300, 5, "#ffd23f", "#ff8a3d") + flower(150, 322, 5, "#9b6bff", "#ffd23f") });
-    } },
+    { id: "tsveta-dress", slot: "dress", name: "Garden dress", price: 0, char: "tsveta", draw: function () { return makeGown({ id: "tsveta", skirt: "aline", c: "#5fd66b", c2: "#c4f5cb", pattern: "flowers", pc: "#ff7ac3", len: 346, flare: 18, neck: "round", sleeve: "puff", hem: "scallop", trim: "#ffffff", sash: "#ff7ac3" }); } },
     { id: "tsveta-flowers", slot: "hand", name: "Flowers", price: 0, char: "tsveta", draw: function () {
       return { hand: '<g transform="translate(200 287) rotate(16)"><path d="M0 0 L-8 -44 M0 0 L0 -50 M0 0 L8 -44" stroke="#3fae5a" stroke-width="4" stroke-linecap="round"/>' +
         flower(-8, -48, 6, "#ff7ac3", "#ffd23f") + flower(0, -58, 6.5, "#ffd23f", "#ff8a3d") + flower(9, -48, 6, "#9b6bff", "#ffd23f") + "</g>" };
@@ -652,7 +814,7 @@
         '<path d="M188 66 Q206 76 220 96" stroke="#ff5f6d" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>' + star(186, 58, 14, "#ffd23f", LINE) };
     } },
     { id: "kometa-jacket", slot: "jacket", name: "Comet jacket", price: 0, char: "kometa", draw: function () { return makeJacket({ len: 252, c: "#1f1836", c2: "#ffb347", star: true }); } },
-    { id: "kometa-boots", slot: "shoes", name: "Comet boots", price: 0, char: "kometa", draw: function () { return makeShoes({ top: 350, c: "#ffb347", c2: "#ff5f6d", sole: 10, star: true }); } }
+    { id: "kometa-boots", slot: "shoes", name: "Comet boots", price: 0, char: "kometa", draw: function () { return makeShoe2({ id: "kometa", c: "#ff8a3d", c3: "#ffc36b", top: 352, star: "#ffd23f", sole: "#ff5f6d", sparkles: true }); } }
   );
 
   var BY_ID = {};
