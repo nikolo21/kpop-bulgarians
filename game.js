@@ -183,6 +183,7 @@
     if (ac && (ac.state === "interrupted" || ac.state === "closed" || acStuck)) {
       try { ac.close(); } catch (e) { /* ignore */ }
       ac = null; acStuck = false; bufCache = {}; Clips.mem = {};
+      if (silentEl) { try { silentEl.pause(); } catch (e) { /* ignore */ } silentEl = null; }
     }
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
     if (ac && ac.state !== "running") { try { ac.resume(); } catch (e) { /* stays suspended */ } }
@@ -2018,6 +2019,9 @@
     if (!ac) return say("This device can not open sound files.");
     say("Reading the file...");
     var read = file.arrayBuffer ? file.arrayBuffer() : new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsArrayBuffer(file); });
+    /* iOS: picking a file (or recording in Voice Memos) can leave the sound context "running" but silent.
+       So the next tap after a file always makes a new sound context (Nikolay, 2026-12-20). */
+    var fresh = function () { acStuck = true; };
     read.then(decode).then(function (buf) {
       if (!buf) return say("The game can not read this file. Use an m4a, mp3 or wav file.");
       var clips = splitSpeech(buf);
@@ -2028,7 +2032,7 @@
       return Clips.save(oneId, best.wav, best.ms).then(function () { return Clips.commit(); }).then(function () {
         say("Saved the recording" + (Sync.db ? " in the app." : " on this device.")); playClip(best);
       }, function () { say("The recording was not saved. Try again."); });
-    }).catch(function () { say("The game can not read this file. Use an m4a, mp3 or wav file."); });
+    }).catch(function () { say("The game can not read this file. Use an m4a, mp3 or wav file."); }).then(fresh, fresh);
   }
 
   /* ---------- start ---------- */
@@ -2037,7 +2041,8 @@
     app = $("#app");
     if (APP) { S = homePlayer(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ } }
     ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlockAudio, true); });
-    document.addEventListener("visibilitychange", function () { if (document.hidden) { stopSound(); if (silentEl) silentEl.pause(); } });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) { stopSound(); if (silentEl) silentEl.pause(); } else acStuck = true; });
+    window.addEventListener("pageshow", function () { acStuck = true; });
     document.addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]");
       if (!b || b.disabled) return;
