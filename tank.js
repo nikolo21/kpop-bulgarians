@@ -48,3 +48,5 @@ window.TANK = {
     { id: "tk-crystal", cat: "deco", en: "Crystals", bg: "кристали", price: 12, move: "stay", h: 14, bottom: 1 }
   ]
 };
+/* Prices x2, rounded to 5 (Nikolay, 2026-12-20: things should take longer to collect). Prices above are base prices. */
+window.TANK.items.forEach(function (it) { if (it.price && !it.free) it.price = Math.round(it.price * 2 / 5) * 5; });

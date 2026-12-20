@@ -517,7 +517,7 @@
 
   /* ---------- Shop items ----------
      slot   : where the item goes
-     price  : coins. 0 = part of the start set.
+     price  : BASE coins. 0 = part of the start set. The shop price is base x PRICE_X[slot] (see just before BY_ID).
      draw(d): returns the layers the item paints. d is the doll. */
   var ITEMS = [
     /* Hair styles use the colour of the doll's own hair */
@@ -1062,6 +1062,18 @@
     if (!window.STAGE_PICS || !window.STAGE_PICS[it.id]) return;
     var fx = it.id === "stage-disco" ? discoFx : null;
     it.draw = function () { return { stage: picStage(it.id) + (fx ? fx() : "") }; };
+  });
+
+  /* Shop prices (Nikolay, 2026-12-20): "make the stages more expensive so it takes longer to collect", because the girls
+     can replay a lesson for more coins. One lesson gives about 15 to 20 coins. Shop price = base price x factor, rounded to 5.
+     So a stage costs 100 to 200 coins (5 to 10 lessons), a dress 60 to 180, a top or skirt 25 to 75.
+     Free items stay free. Write NEW items with a base price like the others in their slot. */
+  var PRICE_X = { stage: 5, dress: 3, jacket: 3, headAcc: 2.5, hand: 2.5, shoes: 2.5, top: 2.5, bottom: 2.5, hair: 2.5,
+    ears: 2.5, neck: 2.5, wrist: 2.5, ring: 2.5, glasses: 2, sticker: 2, hairColor: 2, eyeColor: 2, lipColor: 2, glowColor: 2 };
+  ITEMS.forEach(function (it) {
+    if (!it.price || it.free) return;
+    it.basePrice = it.price;
+    it.price = Math.max(5, Math.round(it.price * (PRICE_X[it.slot] || 2) / 5) * 5);
   });
 
   var BY_ID = {};
