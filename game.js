@@ -1231,6 +1231,7 @@
       '<div class="tk-bubbles" aria-hidden="true">' + bubbles + '</div><div id="tkThings">' + t.items.map(tankThing).join("") + "</div>" +
       (t.items.length ? "" : '<p class="tk-empty">Tap ＋ to fill your fish tank!</p>') + "</div>" +
       '<div class="tk-top"><button class="round-btn" data-act="home" aria-label="Home">🏠</button><span class="tk-title">My fish tank</span>' + coinsHTML() +
+      (t.items.length ? '<button class="btn small aqua tk-feedbtn" data-act="tankFeed">🥣 Feed</button>' : "") +
       '<button class="btn small pink tk-addbtn" data-act="tankTray">' + (TKV.tray ? "✕ Close" : "＋ Add") + "</button></div>" +
       '<div id="tkSel">' + tankSelBar() + "</div>" +
       (TKV.tray ? '<section class="tk-tray sticker" id="tkTray">' + tankTray() + "</section>" : "") + "</main>";
@@ -1259,17 +1260,51 @@
     }
     st.rest = r() < 0.25 ? 0.5 + r() * 2 : 0;                /* now and then it stops for a moment */
   }
+  /* Feeding (2026-12-20, Nikolay): food flakes fall from the top, every fish and shrimp swims up and eats them */
+  var TKF = { flakes: [] };
+  function tankFeed() {
+    var tank = $("#tank"); if (!tank) return;
+    var cx = 25 + Math.random() * 50;
+    for (var i = 0; i < 18; i++) {
+      var el = document.createElement("i"); el.className = "tk-flake"; el.setAttribute("aria-hidden", "true");
+      var f = { x: Math.max(4, Math.min(96, cx + (Math.random() - 0.5) * 50)), y: 3 + Math.random() * 5, vy: 1.2 + Math.random() * 1.6, el: el };
+      el.style.left = f.x + "%"; el.style.top = f.y + "%"; el.style.animationDelay = (-Math.random()) + "s";
+      tank.appendChild(el); TKF.flakes.push(f);
+    }
+    tankAnimStart();
+  }
+  function tankFlakes(dt) {
+    TKF.flakes = TKF.flakes.filter(function (f) {
+      if (!f.el.isConnected) return false;
+      f.y += f.vy * dt; f.x += Math.sin(f.y * 0.4) * dt * 0.8;
+      if (f.y > 78) { f.el.classList.add("gone"); setTimeout(function () { f.el.remove(); }, 400); return false; }
+      f.el.style.left = f.x.toFixed(2) + "%"; f.el.style.top = f.y.toFixed(2) + "%";
+      return true;
+    });
+  }
   function tankStep(now) {
     TKA.raf = 0;
     if (view !== "tank" || !$("#tank")) return;
     var dt = TKA.last ? Math.min(0.1, (now - TKA.last) / 1000) : 0; TKA.last = now;
     var items = tankData().items;
+    tankFlakes(dt);
     Array.prototype.forEach.call(document.querySelectorAll(".tk-thing.mv-swim, .tk-thing.mv-crawl, .tk-thing.mv-float"), function (el) {
       var o = items[+el.dataset.i]; if (!o || el.classList.contains("sinking")) return;
       var it = TK_BY[o.k], mv = it.move, st = TKA.st.get(o);
       if (!st) { st = { x: o.x, y: o.y, v: 0, face: 1, t: Math.random() * 10 }; tankPick(st, mv, o); TKA.st.set(o, st); }
       if (el.classList.contains("dragging") || st.dragged) { st.x = o.x; st.y = o.y; st.dragged = el.classList.contains("dragging"); if (!st.dragged) tankPick(st, mv, o); return; }
       st.t += dt;
+      if (mv !== "crawl" && TKF.flakes.length) {
+        /* food: go to the nearest flake, fast, and eat it */
+        var best = null, bd = 1e9;
+        TKF.flakes.forEach(function (f) { var q = (f.x - st.x) * (f.x - st.x) + (f.y - st.y) * (f.y - st.y); if (q < bd) { bd = q; best = f; } });
+        st.tx = best.x; st.ty = best.y; st.rest = 0; st.vt = st.feedV || (st.feedV = mv === "float" ? 6 + Math.random() * 3 : 7 + Math.random() * 7); st.feeding = true;
+        if (Math.sqrt(bd) < 2.4) {
+          best.el.classList.add("eaten"); (function (e) { setTimeout(function () { e.remove(); }, 300); })(best.el);
+          TKF.flakes.splice(TKF.flakes.indexOf(best), 1);
+          var mm = el.firstChild; if (mm) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+        }
+      } else if (st.feeding) { st.feeding = false; st.feedV = 0; tankPick(st, mv, o); }
       if (st.rest > 0) { st.rest -= dt; st.v *= 0.9; }
       else {
         st.v += (st.vt - st.v) * Math.min(1, dt * 1.5);
@@ -1279,6 +1314,7 @@
       /* snails, shrimp on the sand and the crab only go forward: to go back they first turn round and wait a moment */
       if (mv === "crawl" && d >= 1) { var want = dx > 0 ? 1 : -1; if (want !== st.face) { st.face = want; st.v = 0; st.rest = 0.6; } }
       if (st.rest > 0 && mv === "crawl") { /* turning or resting: no move */ }
+      else if (st.feeding) { if (d > 0.3) { var stp = Math.min(d, st.v * dt); st.x += dx / d * stp; st.y += dy / d * stp / 0.75; } }
       else if (d < 1 || Math.random() < dt * 0.08) tankPick(st, mv, o);
       else { st.x += dx / d * st.v * dt; st.y += dy / d * st.v * dt; }
       if (dx > 0.5) st.face = 1; else if (dx < -0.5) st.face = -1;
@@ -1639,6 +1675,7 @@
       t.items.splice(TKV.sel, 1); t.box[o.k] = (t.box[o.k] || 0) + 1; TKV.sel = -1; save(); tankRedraw();
     },
     tankFlip: function () { var o = tankData().items[TKV.sel]; if (!o) return; o.f = o.f ? 0 : 1; save(); tankRedraw(); },
+    tankFeed: function () { tankFeed(); },
     tankDone: function () { TKV.sel = -1; tankRedraw(); },
     home: function () { L = null; D = null; if (view === "parent" || view === "studio") { S = homePlayer(); pickSel = null; P = {}; } show("home"); },
     rename: function () { G.players.me.name = ""; S = null; pickSel = null; saveLocal(); show("home"); },
