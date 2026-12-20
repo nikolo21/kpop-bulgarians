@@ -74,13 +74,26 @@
   function allWords() { return window.WORDS.concat(G.custom); }
   function allTopics() { return G.custom.length ? window.TOPICS.concat([{ id: "mine", en: "My words", bg: "Моите думи", pic: "⭐", tint: "#ff9f43" }]) : window.TOPICS; }
   /* Words, tile words, phrases, sentences and story pages */
-  function allItems() { return allWords().concat(window.TILES || [], window.PHRASES || []); }
+  /* Names that are not lesson words but can have a recording: pet names with no word, and fish tank things. */
+  var NAME_WORDS = null;
+  function nameWords() {
+    if (NAME_WORDS) return NAME_WORDS;
+    NAME_WORDS = [];
+    (window.Doll ? Doll.ITEMS : []).forEach(function (it) {
+      if (it.slot === "pet" && !it.word) NAME_WORDS.push({ id: "pn-" + it.id.slice(4), topic: "petnames", bg: it.bg, en: it.name.toLowerCase(), pic: "🐾", img: window.PET_PICS && window.PET_PICS[it.id.slice(4)] });
+    });
+    ((window.TANK && window.TANK.items) || []).forEach(function (t) {
+      NAME_WORDS.push({ id: t.id, topic: "tank", bg: t.bg, en: t.en.toLowerCase(), pic: "🐠", img: "pics/tank/" + t.id + ".webp" });
+    });
+    return NAME_WORDS;
+  }
+  function allItems() { return allWords().concat(window.TILES || [], window.PHRASES || [], nameWords()); }
   function wordsOf(topic) { return allItems().filter(function (w) { return w.topic === topic; }); }
   var byIdCache = null;
   function wordById(id) {
     var w = allWords().filter(function (x) { return x.id === id; })[0];
     if (w) return w;
-    if (!byIdCache) { byIdCache = {}; (window.TILES || []).concat(window.PHRASES || []).forEach(function (x) { byIdCache[x.id] = x; }); }
+    if (!byIdCache) { byIdCache = {}; (window.TILES || []).concat(window.PHRASES || [], nameWords()).forEach(function (x) { byIdCache[x.id] = x; }); }
     return byIdCache[id];
   }
   function stageTopic(id) { return (window.STAGE_TOPICS || []).filter(function (t) { return t.id === id; })[0]; }
@@ -760,6 +773,7 @@
     if (view === "lesson") return renderStep();
     if (view === "finish") return renderFinish();
     if (view === "dress") return renderDress();
+    if (view === "tank") return renderTank();
     if (view === "parent") return renderParent();
     if (view === "studio") return renderStudio();
     renderHome();
@@ -813,6 +827,7 @@
     return '<div class="streak sticker"><div class="streak-row">' + out + '</div><div class="streak-cap">' + cap + "</div></div>";
   }
   function renderHome() {
+    checkTank();
     var d = doll();
     var note = Voice.checked && !GV.bg.length && !canSynthBg() && !Voice.tts ? '<div class="note">Grown-ups: this device has no Bulgarian voice. Tap Grown-ups below for help.</div>' : "";
     app.innerHTML = bar("", { noHome: true }) + '<main class="home">' +
@@ -821,7 +836,8 @@
       '<p class="hello"><button class="speaker sm" data-act="hello" aria-label="Hear hello in Bulgarian">' + ICON_SPK + '</button><span><span lang="bg">Здравей, ' + esc(S.name) + "!</span><small>Hello!</small></span></p>" +
       streakHTML() +
       '<button class="btn pink" data-act="topics">▶ Play<small lang="bg">Играй</small></button>' +
-      '<button class="btn mint" data-act="dress">👗 Dress up</button>' + note +
+      '<button class="btn mint" data-act="dress">👗 Dress up</button>' +
+      '<button class="btn aqua" data-act="tank">🐠 Fish tank' + (tankOpen() ? "" : ' <small>🔒 ' + Math.min(tankStars(), TK.at) + " of " + TK.at + " ★★★</small>") + "</button>" + note +
       GROWN_BTN +
       "</section></main>";
   }
@@ -1086,6 +1102,7 @@
     S.coins += 5; L.earned += 5; save();
     var opened = checkStages();
     if (opened) { L.stageNew = opened; newStage = opened; TS = opened; }
+    if (checkTank()) L.tankNew = true;
     show("finish");
     var ms = sfx.win(); confetti();
     wait(ms ? ms - 600 : 900).then(function () { if (view === "finish") sayBgText("Браво!", "bravo"); });
@@ -1096,6 +1113,7 @@
       '<p><span class="coin"></span> You got ' + (L ? L.earned : 5) + " coins. 5 are a bonus.</p>" + streakHTML() +
       (L && L.stageNew && STAGES[L.stageNew - 1].char ? '<p class="pet-new">🎉 Stage ' + L.stageNew + " (" + esc(STAGES[L.stageNew - 1].en) + ") is open! You have a new star: " + esc(stageCharName(L.stageNew)) + ".</p>" +
         '<button class="btn pink" data-act="meetChar" data-id="' + STAGES[L.stageNew - 1].char + '">⭐ Meet ' + esc(stageCharName(L.stageNew)) + "</button>" : "") +
+      (L && L.tankNew ? '<p class="pet-new">🐠 You have 3 stars in ' + TK.at + ' topics! Your fish tank is open. A clownfish and some seaweed are waiting for you.</p><button class="btn pink" data-act="tank">🐠 My fish tank</button>' : "") +
       (L && L.petNew ? '<p class="pet-new">🐾 You unlocked a pet! Choose your pet and give it a name.</p><button class="btn pink" data-act="dress" data-tab="pet">🐾 Get my pet</button>' : "") +
       '<button class="btn" data-act="jingle">🎶 Dance again</button><button class="btn mint" data-act="dress">👗 Dress up</button><button class="btn pink" data-act="topics">▶ Play again</button></section></main>';
   }
@@ -1109,6 +1127,145 @@
       fx.appendChild(c);
       (function (c) { setTimeout(function () { c.remove(); }, 4500); })(c);
     }
+  }
+
+  /* ---------- fish tank ----------
+     Opens when the girl has 3 stars in TANK.at topics (any stage). Full screen.
+     S.tank = { open: true, box: { id: n }, items: [{ k: id, x: %, y: %, f: 0|1 }] }.
+     box = things she owns that are not in the tank. Buying puts one thing in the tank. */
+  var TK = window.TANK || { at: 10, max: 40, cats: [], items: [] };
+  var TK_BY = {}; TK.items.forEach(function (t) { TK_BY[t.id] = t; });
+  var TKV = { tray: false, cat: "fish", sel: -1 };
+  function tankStars() {
+    return (window.TOPICS || []).concat(window.STAGE_TOPICS || []).filter(function (t) { return topicStars(t) >= 3; }).length;
+  }
+  function tankData() {
+    if (!S.tank) S.tank = { open: false, box: {}, items: [] };
+    if (!S.tank.box) S.tank.box = {};
+    if (!S.tank.items) S.tank.items = [];
+    return S.tank;
+  }
+  function tankOpen() { return isUnlimited() || !!(S.tank && S.tank.open); }
+  /* Open the tank if she has enough 3-star topics. A clownfish and a seaweed are a gift. Returns true when it opens now. */
+  function checkTank() {
+    if (isUnlimited() || (S.tank && S.tank.open) || tankStars() < TK.at) return false;
+    var t = tankData(); t.open = true;
+    TK.items.forEach(function (it) { if (it.free) t.items.push(tankNew(it)); });
+    save();
+    return true;
+  }
+  function tankNew(it) {
+    var x = 12 + Math.random() * 76;
+    var y = it.bottom ? 90 + Math.random() * 6 : 18 + Math.random() * 50;
+    return { k: it.id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, f: 0 };
+  }
+  function tankSay(it) { ++sayTok; var w = wordById(it.id); if (w) sayBg(w); else sayBgText(it.bg); }
+  function tankSeed(i) { return ((i * 7919) % 97) / 97; }
+  function tankThing(o, i) {
+    var it = TK_BY[o.k]; if (!it) return "";
+    var seed = tankSeed(i + o.k.length), dur, mv = it.move, style = "left:" + o.x + "%;top:" + o.y + "%;--h:" + it.h + "vmin;z-index:" + (it.bottom ? Math.round(o.y) : 200) + ";";
+    if (mv === "swim") dur = 10 + seed * 8; else if (mv === "crawl") dur = 26 + seed * 14; else if (mv === "float") dur = 5 + seed * 3; else if (mv === "sway") dur = 4 + seed * 3; else dur = 0;
+    if (dur) {
+      /* the delay follows the clock, so a fish keeps its place when the screen draws again */
+      var delay = -((Date.now() / 1000 + seed * 100) % dur);
+      style += "--dur:" + dur.toFixed(2) + "s;--delay:" + delay.toFixed(2) + "s;";
+    }
+    return '<div class="tk-thing mv-' + mv + (o.f ? " flip" : "") + (it.bottom ? " base" : "") + (i === TKV.sel ? " sel" : "") + '" data-i="' + i + '" style="' + style + '">' +
+      '<div class="tk-move"><img src="pics/tank/' + it.id + '.webp" alt="' + esc(it.en) + '" draggable="false"></div></div>';
+  }
+  function tankTray() {
+    var t = tankData(), cat = TKV.cat;
+    var tabs = TK.cats.map(function (c) {
+      return '<button class="tab' + (c.id === cat ? " on" : "") + '" data-act="tankCat" data-id="' + c.id + '"><span>' + c.pic + "</span>" + esc(c.en) + "</button>";
+    }).join("");
+    var full = t.items.length >= TK.max;
+    var tiles = TK.items.filter(function (it) { return it.cat === cat; }).map(function (it) {
+      var n = t.box[it.id] || 0, tag;
+      if (n) tag = '<span class="price">' + n + " ready</span>";
+      else if (isUnlimited()) tag = '<span class="price">Free</span>';
+      else tag = '<span class="price' + (S.coins < it.price ? " short" : "") + '"><span class="coin sm"></span>' + it.price + "</span>";
+      return '<button class="tk-tile" data-act="tankAdd" data-id="' + it.id + '"' + (full ? " disabled" : "") + '><img src="pics/tank/' + it.id + '.webp" alt="" draggable="false"><span class="nm">' + esc(it.en) + "</span>" + tag + "</button>";
+    }).join("");
+    return '<nav class="tabs tk-tabs">' + tabs + '</nav>' +
+      (full ? '<p class="tk-note">The tank is full. Put something away to add more.</p>' : "") +
+      '<div class="tk-items">' + tiles + "</div>";
+  }
+  function tankSelBar() {
+    if (TKV.sel < 0) return "";
+    var o = tankData().items[TKV.sel]; if (!o) return "";
+    var it = TK_BY[o.k];
+    return '<div class="tk-selbar"><b>' + esc(it.en) + ' · <span lang="bg">' + esc(it.bg) + '</span></b>' +
+      (it.move === "swim" || it.move === "crawl" ? "" : '<button class="btn small white" data-act="tankFlip">↔ Turn</button>') +
+      '<button class="btn small white" data-act="tankAway">📦 Put away</button><button class="btn small mint" data-act="tankDone">✓ Done</button></div>';
+  }
+  function renderTank() {
+    if (!tankOpen()) {
+      var n = Math.min(tankStars(), TK.at);
+      app.innerHTML = bar("Fish tank") + '<main><div class="pet-lock sticker tk-lock"><div class="pet-lock-pic">🔒🐠</div><h3>A fish tank is waiting for you!</h3>' +
+        "<p>Get 3 stars ★★★ in " + TK.at + " topics to open your fish tank. You have " + n + ".</p>" +
+        '<div class="pet-bar"><i style="width:' + Math.round(n / TK.at * 100) + '%"></i></div>' +
+        '<button class="btn small pink" data-act="topics">▶ Play a lesson</button></div></main>';
+      return;
+    }
+    var t = tankData();
+    var bubbles = ""; for (var b = 0; b < 10; b++) bubbles += '<i style="left:' + (5 + b * 9.5) + '%;animation-delay:' + (-b * 1.3) + 's;animation-duration:' + (6 + (b % 4)) + 's"></i>';
+    app.innerHTML = '<main class="tank-view"><div class="tank" id="tank"><img class="tank-bg" src="pics/tank/tk-bg.webp" alt="" draggable="false">' +
+      '<div class="tk-bubbles" aria-hidden="true">' + bubbles + '</div><div id="tkThings">' + t.items.map(tankThing).join("") + "</div>" +
+      (t.items.length ? "" : '<p class="tk-empty">Tap ＋ to fill your fish tank!</p>') + "</div>" +
+      '<div class="tk-top"><button class="round-btn" data-act="home" aria-label="Home">🏠</button><span class="tk-title">My fish tank</span>' + coinsHTML() +
+      '<button class="btn small pink tk-addbtn" data-act="tankTray">' + (TKV.tray ? "✕ Close" : "＋ Add") + "</button></div>" +
+      '<div id="tkSel">' + tankSelBar() + "</div>" +
+      (TKV.tray ? '<section class="tk-tray sticker" id="tkTray">' + tankTray() + "</section>" : "") + "</main>";
+    tankWire();
+  }
+  function tankRedraw() {
+    var th = $("#tkThings"); if (th) th.innerHTML = tankData().items.map(tankThing).join("");
+    var sb = $("#tkSel"); if (sb) sb.innerHTML = tankSelBar();
+    var tr = $("#tkTray"); if (tr) tr.innerHTML = tankTray();
+    var cn = $("#coinN"); if (cn) cn.textContent = isUnlimited() ? "∞" : S.coins;
+    var em = $(".tk-empty"); if (em && tankData().items.length) em.remove();
+  }
+  /* drag a thing with a finger or the mouse; a tap says its Bulgarian name */
+  function tankWire() {
+    var tank = $("#tank"); if (!tank) return;
+    var drag = null;
+    tank.addEventListener("pointerdown", function (e) {
+      var el = e.target.closest(".tk-thing");
+      if (!el) { if (TKV.sel >= 0) { TKV.sel = -1; tankRedraw(); } return; }
+      e.preventDefault();
+      var i = +el.dataset.i, r = tank.getBoundingClientRect(), o = tankData().items[i];
+      drag = { i: i, el: el, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, w: r.width, h: r.height, moved: false };
+      el.classList.add("dragging");
+      try { tank.setPointerCapture(e.pointerId); } catch (x) { /* old browser */ }
+    });
+    tank.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+      drag.moved = true;
+      var o = tankData().items[drag.i], it = TK_BY[o.k];
+      o.x = Math.max(3, Math.min(97, drag.ox + dx / drag.w * 100));
+      o.y = Math.max(it.bottom ? 30 : 8, Math.min(99, drag.oy + dy / drag.h * 100));
+      drag.el.style.left = o.x + "%"; drag.el.style.top = o.y + "%";
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag; drag = null;
+      d.el.classList.remove("dragging");
+      var o = tankData().items[d.i];
+      o.x = Math.round(o.x * 10) / 10; o.y = Math.round(o.y * 10) / 10;
+      TKV.sel = d.i;
+      if (!d.moved) {
+        var it = TK_BY[o.k];
+        d.el.classList.remove("pop"); void d.el.offsetWidth; d.el.classList.add("pop");
+        tankSay(it);
+      }
+      save();
+      var sb = $("#tkSel"); if (sb) sb.innerHTML = tankSelBar();
+      Array.prototype.forEach.call(document.querySelectorAll(".tk-thing"), function (x) { x.classList.toggle("sel", +x.dataset.i === TKV.sel); });
+    }
+    tank.addEventListener("pointerup", end);
+    tank.addEventListener("pointercancel", end);
   }
 
   /* ---------- dress up and shop ---------- */
@@ -1284,6 +1441,7 @@
     app.innerHTML = bar("Grown-ups") + '<main><div class="parent">' + whoRow +
       '<section class="panel sticker"><h2>Progress for ' + esc(S.name) + '</h2><div class="row"><span class="stat">' + S.lessons + '</span> lessons done <span class="stat">' + (S.stage || 1) + '</span> of 4 stages open <span class="stat">' + learnt.length + "</span> of " + allWords().length + ' words learnt <span class="stat">' + S.coins + "</span> coins</div>" +
       "<p>Pet: " + (petOpen() ? "open" : "opens after " + PET_AT + " lessons (" + Math.min(S.lessons, PET_AT) + " of " + PET_AT + " done)") + ".</p>" +
+      "<p>Fish tank: " + (S.tank && S.tank.open ? "open (" + S.tank.items.length + " things in it)" : "opens with 3 stars in " + TK.at + " topics (" + Math.min(tankStars(), TK.at) + " of " + TK.at + " done)") + ".</p>" +
       "<p>Words learnt</p><div class=\"chips\">" + (learnt.map(chip("good")).join("") || '<span class="chip">None yet</span>') + "</div>" +
       "<p>Words to practise</p><div class=\"chips\">" + (practise.map(chip("warn")).join("") || '<span class="chip">None</span>') + "</div>" +
       "<p>Words in progress</p><div class=\"chips\">" + (learning.map(chip("")).join("") || '<span class="chip">None yet</span>') + "</div></section>" +
@@ -1395,6 +1553,22 @@
 
   /* ---------- actions ---------- */
   var ACT = {
+    tank: function () { TKV.sel = -1; TKV.tray = false; show("tank"); },
+    tankTray: function () { TKV.tray = !TKV.tray; TKV.sel = -1; renderTank(); },
+    tankCat: function (b) { TKV.cat = b.dataset.id; var tr = $("#tkTray"); if (tr) tr.innerHTML = tankTray(); },
+    tankAdd: function (b) {
+      var it = TK_BY[b.dataset.id], t = tankData();
+      if (!it || t.items.length >= TK.max) return;
+      if (t.box[it.id]) { t.box[it.id]--; if (!t.box[it.id]) delete t.box[it.id]; }
+      else if (!isUnlimited()) { if (S.coins < it.price) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; } S.coins -= it.price; }
+      t.items.push(tankNew(it)); TKV.sel = t.items.length - 1; save(); tankRedraw(); tankSay(it);
+    },
+    tankAway: function () {
+      var t = tankData(), o = t.items[TKV.sel]; if (!o) return;
+      t.items.splice(TKV.sel, 1); t.box[o.k] = (t.box[o.k] || 0) + 1; TKV.sel = -1; save(); tankRedraw();
+    },
+    tankFlip: function () { var o = tankData().items[TKV.sel]; if (!o) return; o.f = o.f ? 0 : 1; save(); tankRedraw(); },
+    tankDone: function () { TKV.sel = -1; tankRedraw(); },
     home: function () { L = null; D = null; if (view === "parent" || view === "studio") { S = homePlayer(); pickSel = null; P = {}; } show("home"); },
     rename: function () { G.players.me.name = ""; S = null; pickSel = null; saveLocal(); show("home"); },
     who: function (b) { S = G.players[b.dataset.id]; pickSel = null; sfx.tap(); show("home"); },
@@ -1529,6 +1703,7 @@
       if (it.char && !charOpen(it.char)) { sfx.wrong(); return; }
       if (it.slot === "pet") {
         ++sayTok; var pw = it.word && allWords().filter(function (w) { return w.id === it.word; })[0];
+        if (!pw) pw = wordById("pn-" + it.id.slice(4));
         if (pw) sayBg(pw); else sayBgText(it.bg);
       }
       if (has(it)) {
@@ -1655,7 +1830,7 @@
   };
 
   function studioTopics() {
-    return allTopics().concat([{ id: "tiles", en: "Tile words", bg: "Части", pic: "🧩" }], window.STAGE_TOPICS || []);
+    return allTopics().concat([{ id: "tiles", en: "Tile words", bg: "Части", pic: "🧩" }], window.STAGE_TOPICS || [], [{ id: "petnames", en: "Pet names", bg: "Имена на любимци", pic: "🐾" }, { id: "tank", en: "Fish tank", bg: "Аквариум", pic: "🐠" }]);
   }
   /* The recording studio (in the Grown-ups area). */
   /* Draw the studio again and keep the scroll place (the studio redraws after each file, play and save). */
