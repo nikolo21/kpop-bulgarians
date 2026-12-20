@@ -121,11 +121,16 @@
     }).join("");
     return '<span class="pic scene s' + sc.length + " " + (cls || "") + '">' + inner + "</span>";
   }
+  /* A drawn picture (pics.js) wins over the emoji. If the file does not load, the emoji shows instead. */
+  function picSrc(w) { return w.img || (window.PICS && w.id && Object.prototype.hasOwnProperty.call(window.PICS, w.id) ? window.PICS[w.id] : ""); }
   function pic(w, cls) {
-    var inner;
+    var inner, src = picSrc(w);
+    if (src) {
+      var fb = w.scene ? scenePic(w.scene, cls) : pic({ pic: w.pic, color: w.color, num: w.num }, cls);
+      return '<span class="pic has-img' + (/\/art\//.test(src) ? " art" : "") + " " + (cls || "") + '"><img src="' + esc(src) + '" alt="" draggable="false"><span class="fb">' + fb + "</span></span>";
+    }
     if (w.scene) return scenePic(w.scene, cls);
-    if (w.img) inner = '<img src="' + esc(w.img) + '" alt="">';
-    else if (w.color) inner = '<svg viewBox="0 0 100 100"><path d="M50 8C68 4 84 14 88 32C98 44 96 64 84 74C80 90 60 98 46 90C30 96 12 86 12 68C2 56 6 36 18 28C22 12 38 6 50 8Z" fill="' + esc(w.color) + '" stroke="#2a1746" stroke-width="4" stroke-linejoin="round"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="#fff" opacity=".5" transform="rotate(-30 36 32)"/></svg>';
+    if (w.color) inner = '<svg viewBox="0 0 100 100"><path d="M50 8C68 4 84 14 88 32C98 44 96 64 84 74C80 90 60 98 46 90C30 96 12 86 12 68C2 56 6 36 18 28C22 12 38 6 50 8Z" fill="' + esc(w.color) + '" stroke="#2a1746" stroke-width="4" stroke-linejoin="round"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="#fff" opacity=".5" transform="rotate(-30 36 32)"/></svg>';
     else if (w.num) {
       var s = "", n = w.num, r1 = Math.min(n, 5), r2 = n - r1, i;
       for (i = 0; i < r1; i++) s += '<path transform="translate(' + (50 - r1 * 8 + i * 16) + ' ' + (r2 ? 64 : 72) + ') scale(.62)" d="' + STAR + '" fill="#ffd23f" stroke="#2a1746" stroke-width="1.6"/>';
@@ -134,6 +139,10 @@
     } else inner = esc(w.pic || "❓");
     return '<span class="pic ' + (cls || "") + '">' + inner + "</span>";
   }
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("has-img")) t.parentNode.classList.add("noimg");
+  }, true);
   function wordline(w) {
     return '<div class="wordline sticker reveal"><b class="bgw" lang="bg">' + esc(w.bg) + "</b>" + (w.tr ? '<span class="tr">' + esc(w.tr) + "</span>" : "") + '<span class="enw">' + esc(w.en) + "</span></div>";
   }
