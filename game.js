@@ -1230,7 +1230,56 @@
       '<button class="btn small pink tk-addbtn" data-act="tankTray">' + (TKV.tray ? "✕ Close" : "＋ Add") + "</button></div>" +
       '<div id="tkSel">' + tankSelBar() + "</div>" +
       (TKV.tray ? '<section class="tk-tray sticker" id="tkTray">' + tankTray() + "</section>" : "") + "</main>";
-    tankWire();
+    tankWire(); tankAnimStart();
+  }
+  /* Swimming: each fish picks its own next spot in the water and its own speed, again and again.
+     Shrimp, snails and the crab walk along the sand. The seahorse and the jellyfish drift slowly. */
+  var TKA = { raf: 0, last: 0, st: typeof WeakMap === "function" ? new WeakMap() : null };
+  function tankAnimStart() {
+    if (TKA.raf || !TKA.st) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    TKA.last = 0;
+    TKA.raf = requestAnimationFrame(tankStep);
+  }
+  function tankPick(st, mv, o) {
+    var r = Math.random;
+    if (mv === "swim") {
+      st.tx = 6 + r() * 88; st.ty = 10 + r() * 62;
+      st.vt = r() < 0.18 ? 18 + r() * 12 : 2.5 + r() * 9;    /* sometimes a fast dash, mostly calm */
+    } else if (mv === "crawl") {
+      st.tx = Math.max(4, Math.min(96, st.x + (r() - 0.5) * 40)); st.ty = o.y;
+      st.vt = 0.6 + r() * 2.2;
+    } else {
+      st.tx = Math.max(6, Math.min(94, st.x + (r() - 0.5) * 30)); st.ty = 12 + r() * 55;
+      st.vt = 1 + r() * 2.5;
+    }
+    st.rest = r() < 0.25 ? 0.5 + r() * 2 : 0;                /* now and then it stops for a moment */
+  }
+  function tankStep(now) {
+    TKA.raf = 0;
+    if (view !== "tank" || !$("#tank")) return;
+    var dt = TKA.last ? Math.min(0.1, (now - TKA.last) / 1000) : 0; TKA.last = now;
+    var items = tankData().items;
+    Array.prototype.forEach.call(document.querySelectorAll(".tk-thing.mv-swim, .tk-thing.mv-crawl, .tk-thing.mv-float"), function (el) {
+      var o = items[+el.dataset.i]; if (!o) return;
+      var it = TK_BY[o.k], mv = it.move, st = TKA.st.get(o);
+      if (!st) { st = { x: o.x, y: o.y, v: 0, face: 1, t: Math.random() * 10 }; tankPick(st, mv, o); TKA.st.set(o, st); }
+      if (el.classList.contains("dragging") || st.dragged) { st.x = o.x; st.y = o.y; st.dragged = el.classList.contains("dragging"); if (!st.dragged) tankPick(st, mv, o); return; }
+      st.t += dt;
+      if (st.rest > 0) { st.rest -= dt; st.v *= 0.9; }
+      else {
+        st.v += (st.vt - st.v) * Math.min(1, dt * 1.5);
+        if (Math.random() < dt * 0.25) st.vt = mv === "swim" ? (Math.random() < 0.15 ? 20 + Math.random() * 10 : 2.5 + Math.random() * 9) : st.vt;
+      }
+      var dx = st.tx - st.x, dy = (st.ty - st.y) * 0.75, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 1 || Math.random() < dt * 0.08) tankPick(st, mv, o);
+      else { st.x += dx / d * st.v * dt; st.y += dy / d * st.v * dt; }
+      if (dx > 0.5) st.face = 1; else if (dx < -0.5) st.face = -1;
+      var bob = mv === "crawl" ? 0 : Math.sin(st.t * (mv === "float" ? 1.3 : 2.6)) * (mv === "float" ? 1.2 : 0.5);
+      el.style.left = st.x.toFixed(2) + "%"; el.style.top = (st.y + bob).toFixed(2) + "%";
+      var m = el.firstChild; if (m) m.style.transform = mv === "float" && it.id === "tk-jelly" ? "" : "scaleX(" + st.face + ")";
+    });
+    TKA.raf = requestAnimationFrame(tankStep);
   }
   function tankRedraw() {
     var th = $("#tkThings"); if (th) th.innerHTML = tankData().items.map(tankThing).join("");
@@ -1248,6 +1297,7 @@
       if (!el) { if (TKV.sel >= 0) { TKV.sel = -1; tankRedraw(); } return; }
       e.preventDefault();
       var i = +el.dataset.i, r = tank.getBoundingClientRect(), o = tankData().items[i];
+      var cur = TKA.st && TKA.st.get(o); if (cur) { o.x = Math.round(cur.x * 10) / 10; o.y = Math.round(cur.y * 10) / 10; }
       drag = { i: i, el: el, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, w: r.width, h: r.height, moved: false };
       el.classList.add("dragging");
       try { tank.setPointerCapture(e.pointerId); } catch (x) { /* old browser */ }

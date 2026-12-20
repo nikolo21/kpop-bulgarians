@@ -465,10 +465,6 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 .tk-thing.dragging { cursor: grabbing; z-index: 300 !important; }
 .tk-thing.dragging .tk-move, .tk-thing.dragging img { animation-play-state: paused; }
 .tk-move { animation-duration: var(--dur, 10s); animation-delay: var(--delay, 0s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
-.mv-swim .tk-move { animation-name: tkSwim; }
-.mv-swim img, .mv-crawl img { animation: tkFace var(--dur, 10s) var(--delay, 0s) infinite step-end; }
-.mv-crawl .tk-move { animation-name: tkCrawl; animation-timing-function: linear; }
-.mv-float .tk-move { animation-name: tkFloat; }
 .mv-sway .tk-move { animation-name: tkSway; transform-origin: 50% 100%; }
 @keyframes tkSwim { 0% { transform: translate(-12vmin, 0); } 25% { transform: translate(0, -1.6vmin); } 50% { transform: translate(12vmin, 0); } 75% { transform: translate(0, 1.6vmin); } 100% { transform: translate(-12vmin, 0); } }
 @keyframes tkCrawl { 0% { transform: translateX(-7vmin); } 50% { transform: translateX(7vmin); } 100% { transform: translateX(-7vmin); } }
