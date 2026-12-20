@@ -1989,7 +1989,7 @@
     return wordsOf(id);
   }
   function studioTopics() {
-    return allTopics().concat(tileParts().map(function (r, i) { return { id: "tiles" + (i + 1), en: "Tile words " + (i + 1), bg: "Части " + (i + 1), pic: "🧩" }; }), window.STAGE_TOPICS || [], [{ id: "petnames", en: "Pet names", bg: "Имена на любимци", pic: "🐾" }, { id: "tank", en: "Fish tank", bg: "Аквариум", pic: "🐠" }]);
+    return allTopics().concat(tileParts().map(function (r, i) { return { id: "tiles" + (i + 1), en: "Tile words " + (i + 1), bg: "Части " + (i + 1), pic: "🧩" }; }), window.STAGE_TOPICS || [], [{ id: "petnames", en: "Pet names", bg: "Имена на любимци", pic: "🐾" }]);  /* Fish tank names are not recorded (Nikolay, 2026-12-20): a tap says the name with the device voice. */
   }
   /* The recording studio (in the Grown-ups area). */
   /* Draw the studio again and keep the scroll place (the studio redraws after each file, play and save). */
