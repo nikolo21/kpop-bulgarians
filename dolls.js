@@ -563,7 +563,7 @@
       s += '<path d="M232 330 L262 250 L292 330 Z" fill="#2e9c5a"/><path d="M240 300 L262 230 L284 300 Z" fill="#37b36a"/>' + star(262, 228, 9, "#ffd23f");
       return s + floor("#ffffff");
     }],
-    ["stage-sea", "Under the sea", 30, function () {
+    ["stage-sea", "In my aquarium", 30, function () {
       var s = grad("sg-sea", "#1a4fb0", "#3fd0e8");
       [[30, 400, 120, "#2ec27e"], [60, 400, 90, "#5fd66b"], [250, 400, 130, "#2ec27e"], [276, 400, 80, "#5fd66b"]].forEach(function (w) {
         s += '<path d="M' + w[0] + " " + w[1] + " q-14 -" + (w[2] / 4) + " 0 -" + (w[2] / 2) + " q14 -" + (w[2] / 4) + " 0 -" + (w[2] / 2) + '" stroke="' + w[3] + '" stroke-width="9" fill="none" stroke-linecap="round"/>';
@@ -606,9 +606,7 @@
   [["stage-london", "London", 35], ["stage-srilanka", "Sri Lanka", 35], ["stage-safari", "Safari", 40],
    ["stage-greece", "Greek sea", 35], ["stage-ski", "Ski Bulgaria", 40], ["stage-lithuania", "Lithuania garden", 35]].forEach(function (t) {
     MORE_STAGES.push([t[0], t[1], t[2], function () {
-      var src = (window.STAGE_PICS || {})[t[0]];
-      return (src ? '<image href="' + src + '" x="0" y="0" width="300" height="460" preserveAspectRatio="xMidYMid slice"/>' : '<rect width="300" height="460" fill="#8fd3ff"/>') +
-        '<ellipse cx="150" cy="420" rx="92" ry="15" fill="#2a1746" opacity=".18"/>';
+      return '<rect width="300" height="460" fill="#8fd3ff"/>';  /* replaced by the drawn backdrop below */
     }]);
   });
   MORE_STAGES.forEach(function (m) { ITEMS.push({ id: m[0], slot: "stage", name: m[1], price: m[2], draw: function () { return { stage: m[3]() }; } }); });
@@ -816,6 +814,79 @@
     { id: "kometa-jacket", slot: "jacket", name: "Comet jacket", price: 0, char: "kometa", draw: function () { return makeJacket({ len: 252, c: "#1f1836", c2: "#ffb347", star: true }); } },
     { id: "kometa-boots", slot: "shoes", name: "Comet boots", price: 0, char: "kometa", draw: function () { return makeShoe2({ id: "kometa", c: "#ff8a3d", c3: "#ffc36b", top: 352, star: "#ffd23f", sole: "#ff5f6d", sparkles: true }); } }
   );
+
+  /* ---------- Drawn stages (2026-12-20): every stage with a picture in STAGE_PICS uses it. Disco gets flickering lights.
+     "In my aquarium" (stage-sea) shows a part of the child's own fish tank, with the fish swimming. ---------- */
+  function picStage(id) {
+    return '<image href="' + window.STAGE_PICS[id] + '" x="0" y="0" width="300" height="460" preserveAspectRatio="xMidYMid slice"/>' +
+      '<ellipse cx="150" cy="420" rx="92" ry="15" fill="#2a1746" opacity=".18"/>';
+  }
+  function rnd(seed) { var x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+  function blink(a, b, dur, begin) { return '<animate attributeName="opacity" values="' + a + ";" + b + ";" + a + '" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/>'; }
+  function discoFx() {
+    var s = "", cols = ["#ff4fa3", "#3de8c5", "#ffd23f", "#58e6ff", "#9b6bff", "#ff8a3d"], i;
+    /* light beams from the disco ball */
+    for (i = 0; i < 6; i++) {
+      var x = -30 + i * 72, c = cols[i];
+      s += '<polygon points="150,62 ' + (x - 18) + ",440 " + (x + 26) + ',440" fill="' + c + '" opacity=".05" style="mix-blend-mode:screen">' + blink(0.04, 0.6, (0.9 + rnd(i) * 1.2).toFixed(2), (-rnd(i + 9) * 2).toFixed(2)) + "</polygon>";
+    }
+    /* coloured glows that flash on and off */
+    for (i = 0; i < 9; i++) {
+      var gx = 20 + rnd(i + 20) * 260, gy = 120 + rnd(i + 40) * 300;
+      s += '<circle cx="' + gx.toFixed(0) + '" cy="' + gy.toFixed(0) + '" r="' + (18 + rnd(i + 60) * 22).toFixed(0) + '" fill="' + cols[i % 6] + '" opacity="0" style="mix-blend-mode:screen">' + blink(0, 0.8, (0.5 + rnd(i + 80) * 0.9).toFixed(2), (-rnd(i + 3)).toFixed(2)) + "</circle>";
+    }
+    /* sparkles that twinkle */
+    for (i = 0; i < 14; i++) {
+      var sx = 12 + rnd(i + 100) * 276, sy = 10 + rnd(i + 130) * 330;
+      s += '<g opacity="0">' + sparkle(+sx.toFixed(0), +sy.toFixed(0), 3 + rnd(i + 150) * 6, i % 3 ? "#ffffff" : "#fff3a8") + blink(0, 1, (0.8 + rnd(i + 170) * 1.4).toFixed(2), (-rnd(i + 190) * 2).toFixed(2)) + "</g>";
+    }
+    /* the ball glints */
+    s += '<g opacity="0">' + sparkle(170, 40, 9, "#ffffff") + blink(0, 1, "0.7", "0") + '</g><g opacity="0">' + sparkle(132, 70, 7, "#ffffff") + blink(0, 1, "0.9", "-0.4") + "</g>";
+    return s;
+  }
+  var DEMO_TANK = [{ k: "tk-weed", x: 12, y: 93 }, { k: "tk-clown", x: 30, y: 30 }, { k: "tk-tang", x: 70, y: 45 }, { k: "tk-coral", x: 84, y: 93 }, { k: "tk-snail-yellow", x: 60, y: 94 }];
+  function aquariumStage() {
+    var T = window.TANK, byId = {};
+    if (!T) return '<rect width="300" height="460" fill="#7fd0f0"/>';
+    T.items.forEach(function (it) { byId[it.id] = it; });
+    var items = (window.KB_TANK && window.KB_TANK()) || [];
+    if (!items.length) items = DEMO_TANK;
+    /* the tank is 4:3: show its middle part, full height */
+    var H = 460, W = H * 4 / 3, ox = (300 - W) / 2, s = '<image href="pics/tank/tk-bg.webp" x="' + ox.toFixed(1) + '" y="0" width="' + W.toFixed(1) + '" height="' + H + '" preserveAspectRatio="none"/>';
+    var list = items.map(function (o, i) { return { o: o, it: byId[o.k], i: i }; }).filter(function (e) { return e.it; });
+    list.sort(function (a, b) { return (a.it.bottom ? a.o.y : 200) - (b.it.bottom ? b.o.y : 200); });
+    list.forEach(function (e) {
+      var o = e.o, it = e.it, i = e.i, h = it.h / 100 * H, w = h * 2.2;
+      var x = 10 + o.x / 100 * 280, y = o.y / 100 * H,  /* her whole tank, squeezed into the stage width */ face = (it.face || 1) * (o.f ? -1 : 1);
+      var img = '<image href="pics/tank/' + it.id + '.webp" x="' + (-w / 2).toFixed(1) + '" y="' + (it.bottom ? -h : -h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" preserveAspectRatio="xMidYMid meet"' + (face < 0 && it.move !== "swim" && it.move !== "crawl" ? ' transform="scale(-1 1)"' : "") + "/>";
+      var g = "";
+      if (it.move === "swim" || it.move === "crawl") {
+        var swim = it.move === "swim", dx = (swim ? 50 + rnd(i + 1) * 90 : 14 + rnd(i + 1) * 16) * (rnd(i + 5) < 0.5 ? -1 : 1), dy = swim ? (rnd(i + 7) - 0.5) * 50 : 0;
+        if (swim && y < 30) y = 30 + rnd(i) * 40;
+        var dur = (swim ? 5 + rnd(i + 11) * 7 : 18 + rnd(i + 11) * 10).toFixed(1), begin = (-rnd(i + 13) * 8).toFixed(1);
+        var f1 = (dx > 0 ? 1 : -1) * (it.face || 1);
+        g = '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')"><g><animateTransform attributeName="transform" type="translate" values="0 0;' + dx.toFixed(0) + " " + dy.toFixed(0) + ';0 0" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/>' +
+          '<g><animateTransform attributeName="transform" type="scale" values="' + f1 + " 1;" + (-f1) + ' 1" keyTimes="0;0.5" calcMode="discrete" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/>' + img + "</g></g></g>";
+      } else if (it.move === "float") {
+        g = '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')"><g><animateTransform attributeName="transform" type="translate" values="0 -10;0 10;0 -10" dur="' + (4 + rnd(i) * 2).toFixed(1) + 's" repeatCount="indefinite"/>' + img + "</g></g>";
+      } else if (it.move === "sway") {
+        g = '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')"><g><animateTransform attributeName="transform" type="rotate" values="-3;3;-3" dur="' + (3 + rnd(i) * 2).toFixed(1) + 's" repeatCount="indefinite"/>' + img + "</g></g>";
+      } else g = '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')">' + img + "</g>";
+      s += g;
+    });
+    for (var b = 0; b < 8; b++) {
+      var bx = 15 + rnd(b + 300) * 270, br = 2.5 + rnd(b + 310) * 4;
+      s += '<circle cx="' + bx.toFixed(0) + '" cy="470" r="' + br.toFixed(1) + '" fill="#ffffff" fill-opacity=".25" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.2"><animate attributeName="cy" values="470;-20" dur="' + (5 + rnd(b + 320) * 4).toFixed(1) + 's" begin="' + (-rnd(b + 330) * 8).toFixed(1) + 's" repeatCount="indefinite"/></circle>';
+    }
+    return s + '<ellipse cx="150" cy="420" rx="92" ry="15" fill="#2a1746" opacity=".15"/>';
+  }
+  ITEMS.forEach(function (it) {
+    if (it.slot !== "stage") return;
+    if (it.id === "stage-sea") { it.draw = function () { return { stage: aquariumStage() }; }; return; }
+    if (!window.STAGE_PICS || !window.STAGE_PICS[it.id]) return;
+    var fx = it.id === "stage-disco" ? discoFx : null;
+    it.draw = function () { return { stage: picStage(it.id) + (fx ? fx() : "") }; };
+  });
 
   var BY_ID = {};
   ITEMS.forEach(function (it) { BY_ID[it.id] = it; });

@@ -1239,6 +1239,7 @@
   }
   /* Swimming: each fish picks its own next spot in the water and its own speed, again and again.
      Shrimp, snails and the crab walk along the sand. The seahorse and the jellyfish drift slowly. */
+  window.KB_TANK = function () { return S && S.tank && S.tank.items ? S.tank.items : []; };  /* for the "In my aquarium" stage */
   var TKA = { raf: 0, last: 0, st: typeof WeakMap === "function" ? new WeakMap() : null };
   function tankAnimStart() {
     if (TKA.raf || !TKA.st) return;
@@ -1475,8 +1476,22 @@
     if (m) m.scrollTop = ms;
     if (it && keepItems !== false) it.scrollTop = is;
   }
+  /* a picture file inside the star's SVG (the aquarium stage) must be inline, or the photo leaves it out */
+  var INLINE = {};
+  function inlinePics(svg) {
+    var urls = [], m, re = /href="(pics\/[^"]+)"/g;
+    while ((m = re.exec(svg))) if (urls.indexOf(m[1]) < 0) urls.push(m[1]);
+    return Promise.all(urls.map(function (u) {
+      if (INLINE[u]) return Promise.resolve();
+      return fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+        return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { INLINE[u] = fr.result; res(); }; fr.onerror = function () { res(); }; fr.readAsDataURL(b); });
+      }).catch(function () { /* leave it out */ });
+    })).then(function () { return svg.replace(re, function (all, u) { return INLINE[u] ? 'href="' + INLINE[u] + '"' : all; }); });
+  }
   function photo() {
-    var svg = Doll.render(doll(), S.worn, { size: [900, 1380] });
+    inlinePics(Doll.render(doll(), S.worn, { size: [900, 1380] })).then(photoDraw);
+  }
+  function photoDraw(svg) {
     var img = new Image();
     img.onload = function () {
       try {
