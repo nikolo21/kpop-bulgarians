@@ -528,3 +528,10 @@ main { flex: 1; min-height: 0; padding: 10px 16px 18px; overflow: auto; }
 @media (min-width: 700px) and (min-height: 600px) and (max-aspect-ratio: 1/1) {
   .opts { max-width: min(760px, 94vw); }
 }
+
+/* ---------- dress up, wide screens: the doll picture never grows wider than its column
+   (Nikolay 2026-12-21: on a tall window the doll overlapped the shop and cut off "Trying on") ---------- */
+@media (min-width: 901px) and (min-aspect-ratio: 1001/1000) and (min-height: 521px) {
+  .dress-stage { container-type: size; justify-content: center; }
+  .dress-stage .doll-frame { flex: 1 1 auto; min-height: 0; max-width: 100%; max-height: calc(100cqw * 460 / 300); }
+}

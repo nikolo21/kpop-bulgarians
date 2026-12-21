@@ -86,6 +86,25 @@
     return '<path d="M88 126 Q82 50 150 50 Q218 50 212 126 Q202 96 178 90 Q150 112 120 101 Q100 102 88 126 Z" fill="' + c + '" ' + LINE + "/>" +
       '<path d="M112 76 Q140 60 178 68" stroke="#fff" stroke-opacity=".3" stroke-width="5" fill="none" stroke-linecap="round"/>';
   }
+  /* A braid: n plaited parts along a curve from a over b to e, w wide. */
+  function braid(a, b, e, n, w, c) {
+    var out = "", i, t, x, y, dx, dy, ang, k, len = 0, px = a[0], py = a[1];
+    for (i = 1; i <= 20; i++) { t = i / 20; x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * e[0]; y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * e[1]; len += Math.hypot(x - px, y - py); px = x; py = y; }
+    var seg = len / n;
+    for (i = 0; i < n; i++) {
+      t = (i + 0.5) / n;
+      x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * e[0];
+      y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * e[1];
+      dx = 2 * (1 - t) * (b[0] - a[0]) + 2 * t * (e[0] - b[0]); dy = 2 * (1 - t) * (b[1] - a[1]) + 2 * t * (e[1] - b[1]);
+      ang = Math.atan2(dy, dx) * 180 / Math.PI - 90; k = i % 2 ? 1 : -1;
+      var ox = -dy / Math.hypot(dx, dy) * k * w * 0.16, oy = dx / Math.hypot(dx, dy) * k * w * 0.16, rw = w * (0.62 - 0.12 * t);
+      out += '<ellipse cx="' + (x + ox).toFixed(1) + '" cy="' + (y + oy).toFixed(1) + '" rx="' + rw.toFixed(1) + '" ry="' + (seg * 0.72).toFixed(1) + '" transform="rotate(' + (ang + k * 28).toFixed(1) + " " + (x + ox).toFixed(1) + " " + (y + oy).toFixed(1) + ')" fill="' + c + '" ' + LINE + "/>" +
+        '<path d="M' + (x + ox - rw * 0.35).toFixed(1) + " " + (y + oy - seg * 0.2).toFixed(1) + " q" + (rw * 0.3).toFixed(1) + " " + (-seg * 0.25).toFixed(1) + " " + (rw * 0.6).toFixed(1) + ' 0" stroke="#fff" stroke-opacity=".28" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    }
+    return out;
+  }
+  function bobble(x, y, col) { return '<circle cx="' + x + '" cy="' + y + '" r="7" fill="' + col + '" ' + LINE + "/>"; }
+  function tuft(x, y, c) { return '<path d="M' + (x - 8) + " " + (y - 6) + " Q" + (x - 12) + " " + (y + 12) + " " + (x - 4) + " " + (y + 20) + " L" + x + " " + (y + 14) + " L" + (x + 4) + " " + (y + 20) + " Q" + (x + 12) + " " + (y + 12) + " " + (x + 8) + " " + (y - 6) + ' Z" fill="' + c + '" ' + LINE + "/>"; }
   var HAIR = {
     "hair-bob": function (c) {
       return { hairBack: '<path d="' + CAP + ' L217 178 Q204 194 190 180 L110 180 Q96 194 83 178 Z" fill="' + c + '" ' + LINE + "/>", hairFront: fringe(c) };
@@ -111,6 +130,20 @@
         hairBack: both('<path d="M98 82 Q46 102 52 198 Q56 250 78 274 Q74 204 106 138 Z" fill="' + c + '" ' + LINE + "/>") +
           '<path d="' + CAP + ' L212 152 L88 152 Z" fill="' + c + '" ' + LINE + "/>",
         hairFront: fringe(c) + both('<circle cx="92" cy="92" r="8" fill="#ffd23f" ' + LINE + "/>")
+      };
+    },
+    /* Braids (Anna, 2026-12-21: "one braid as well as two braids on the back") */
+    "hair-braid1": function (c) {
+      return {
+        hairBack: '<path d="' + CAP + ' L212 152 L88 152 Z" fill="' + c + '" ' + LINE + "/>",
+        hairFront: fringe(c) + braid([196, 150], [204, 222], [178, 296], 8, 24, c) + bobble(178, 300, "#ff4fa3") + tuft(178, 306, c)
+      };
+    },
+    "hair-braid2": function (c) {
+      return {
+        hairBack: both(braid([100, 146], [80, 220], [72, 296], 8, 22, c) + tuft(72, 306, c)) +
+          '<path d="' + CAP + ' L212 152 L88 152 Z" fill="' + c + '" ' + LINE + "/>",
+        hairFront: fringe(c) + both(bobble(72, 300, "#9b6bff"))
       };
     },
     "hair-puffs": function (c) {
@@ -527,6 +560,8 @@
     { id: "hair-buns",  slot: "hair", name: "Buns",       price: 15, draw: function (d) { return HAIR["hair-buns"](d.hair); } },
     { id: "hair-pony",  slot: "hair", name: "Ponytail",   price: 15, draw: function (d) { return HAIR["hair-pony"](d.hair); } },
     { id: "hair-twin",  slot: "hair", name: "Twin tails", price: 20, draw: function (d) { return HAIR["hair-twin"](d.hair); } },
+    { id: "hair-braid1", slot: "hair", name: "One braid",  price: 15, draw: function (d) { return HAIR["hair-braid1"](d.hair); } },
+    { id: "hair-braid2", slot: "hair", name: "Two braids", price: 20, draw: function (d) { return HAIR["hair-braid2"](d.hair); } },
 
     { id: "top-star",  slot: "top", name: "Star tee",    price: 0,  draw: function () { return makeTop({ len: 262, c: "#ffffff", c2: "#ff4fa3", sleeve: "short", decal: "star" }); } },
     { id: "top-crop",  slot: "top", name: "Mint crop",   price: 10, draw: function () { return makeTop({ len: 238, c: "#3de8c5", c2: "#ffffff", stripes: true }); } },
@@ -784,6 +819,10 @@
     MORE_STAGES.push([t[0], t[1], t[2], function () {
       return '<rect width="300" height="460" fill="#8fd3ff"/>';  /* replaced by the drawn backdrop below */
     }]);
+  });
+  /* Anna's asks (2026-12-21): a library, and a fairy world that Nikolay named "Winx World" (the picture is our own fairy land, no show characters) */
+  [["stage-library", "Library", 35], ["stage-fairy", "Winx World", 40]].forEach(function (t) {
+    MORE_STAGES.push([t[0], t[1], t[2], function () { return '<rect width="300" height="460" fill="#c9a2ff"/>'; }]);
   });
   MORE_STAGES.forEach(function (m) { ITEMS.push({ id: m[0], slot: "stage", name: m[1], price: m[2], draw: function () { return { stage: m[3]() }; } }); });
 
@@ -1158,8 +1197,20 @@
       w.hair = worn.hair || doll.hairStyle; w[item.slot] = item.id;
       return svg(join(layersFor(doll, w, { stage: false, glow: item.slot === "glowColor" })));
     }
+    if (item.slot === "hair") {
+      /* Hair: the head and face in full colour with this hair, the body faint.
+         (The back hair layer must sit behind the face, so draw the whole doll in layer order.) */
+      var hw = {}; for (var c3 in colours) hw[c3] = colours[c3];
+      hw.hair = item.id;
+      var HL = layersFor(doll, hw, { stage: false, glow: false });
+      var FULL = { defs: 1, hairBack: 1, head: 1, ears: 1, face: 1, hairFront: 1 };
+      return svg(ORDER.map(function (k) {
+        if (!HL[k]) return "";
+        return FULL[k] ? '<g data-layer="' + k + '">' + HL[k] + "</g>" : '<g data-layer="' + k + '" opacity=".28">' + HL[k] + "</g>";
+      }).join(""));
+    }
     var baseWorn = {}; for (var c2 in colours) baseWorn[c2] = colours[c2];
-    if (item.slot !== "hair") baseWorn.hair = worn.hair || doll.hairStyle;
+    baseWorn.hair = worn.hair || doll.hairStyle;
     var base = join(layersFor(doll, baseWorn, { glow: false, stage: false }));
     var one = {}, o = item.draw(tint(doll, baseWorn), {});
     for (var k in o) one[k] = o[k];
