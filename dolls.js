@@ -1030,6 +1030,77 @@
     { id: "kometa-boots", slot: "shoes", name: "Comet boots", price: 0, char: "kometa", draw: function () { return makeShoe2({ id: "kometa", c: "#ff8a3d", c3: "#ffc36b", top: 352, star: "#ffd23f", sole: "#ff5f6d", sparkles: true }); } }
   );
 
+
+  /* ---------- Maya's asks (2026-12-21): rainbow wings (Jackets tab, drawn behind the doll) and 4 hand powers
+     (fire, water, moon, nature) that come out of both hands, a bit animated (SVG animate). ---------- */
+  function anim(attr, values, dur, begin) {
+    return '<animate attributeName="' + attr + '" values="' + values + '" dur="' + dur + 's"' + (begin ? ' begin="' + begin + 's"' : "") + ' repeatCount="indefinite"/>';
+  }
+  function spin(values, dur) { return '<animateTransform attributeName="transform" type="rotate" values="' + values + '" dur="' + dur + 's" repeatCount="indefinite"/>'; }
+  function wingsLayer() {
+    /* one wing (viewer's left) from the shoulder blade at (0,0); both() makes the other. Rainbow = nested smaller copies. */
+    var W = "M0 0 C-26 -50 -92 -84 -112 -48 C-122 -22 -92 4 -38 10 C-92 26 -106 70 -80 88 C-56 102 -20 62 0 8 Z";
+    var cols = ["#ff5a6e", "#ffa04a", "#ffd84a", "#5fd98a", "#58b8ff", "#a77bff"], s = "";
+    cols.forEach(function (c, i) {
+      var k = (1 - i * 0.15).toFixed(2);
+      s += '<path d="' + W + '" fill="' + c + '" transform="scale(' + k + ')"' + (i === 0 ? " " + LINE : "") + "/>";
+    });
+    s += sparkleDot(-84, -48, 0) + sparkleDot(-66, 70, 0.7) + sparkleDot(-100, -20, 1.3);
+    return both('<g transform="translate(130 214)"><g>' + spin("0;9;0", 1.8) + s + "</g></g>");
+  }
+  function sparkleDot(x, y, begin) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#ffffff">' + anim("opacity", "0;1;0", 1.4, begin) + "</circle>";
+  }
+  /* A rising bit: moves up dy and fades out, again and again. */
+  function riser(shape, dy, dur, begin) {
+    return '<g opacity="0">' + anim("opacity", "0;1;0", dur, begin) +
+      '<animateTransform attributeName="transform" type="translate" values="0 0;0 ' + dy + '" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/>' + shape + "</g>";
+  }
+  var POWER = {
+    fire: function () {
+      var F = "M0 8 C-15 -2 -12 -26 0 -46 C12 -26 15 -2 0 8 Z";
+      return '<circle r="22" fill="#ff8a3d" opacity=".3">' + anim("r", "20;27;20", 0.9) + "</circle>" +
+        '<g><animateTransform attributeName="transform" type="scale" values="1 1;0.9 1.14;1.06 0.94;1 1" dur="0.6s" repeatCount="indefinite"/>' +
+        '<path d="' + F + '" fill="#ff4a3d" ' + LINE + '/><path d="' + F + '" fill="#ff9a2e" transform="scale(.7)"/><path d="' + F + '" fill="#ffe14a" transform="scale(.42)"/></g>' +
+        riser('<circle cx="-9" cy="-30" r="3" fill="#ffb02e"/>', -34, 1.1, 0) + riser('<circle cx="8" cy="-36" r="2.5" fill="#ffe14a"/>', -30, 1.1, 0.4) +
+        riser('<circle cx="0" cy="-44" r="2" fill="#ff6a3d"/>', -26, 1.1, 0.75);
+    },
+    water: function () {
+      var D = function (x, y, r) { return '<path d="M' + x + " " + (y - r * 1.8) + " Q" + (x + r) + " " + (y - r * 0.2) + " " + x + " " + (y + r) + " Q" + (x - r) + " " + (y - r * 0.2) + " " + x + " " + (y - r * 1.8) + ' Z" fill="#58b8ff" ' + LINE + "/>"; };
+      return '<circle r="10" fill="none" stroke="#9fe0ff" stroke-width="3">' + anim("r", "10;30", 1.3) + anim("opacity", "0.9;0", 1.3) + "</circle>" +
+        '<circle r="17" fill="#58b8ff" opacity=".55" ' + LINE + "/>" +
+        '<g><animateTransform attributeName="transform" type="translate" values="-3 0;3 0;-3 0" dur="1.2s" repeatCount="indefinite"/>' +
+        '<path d="M-13 -3 Q-6.5 -9 0 -3 T13 -3" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<path d="M-11 6 Q-5.5 1 0 6 T11 6" stroke="#d8f4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>' +
+        riser(D(-10, -24, 4), -30, 1.3, 0) + riser(D(9, -28, 3.5), -28, 1.3, 0.45) + riser(D(0, -34, 3), -24, 1.3, 0.9);
+    },
+    moon: function () {
+      var rays = "";
+      for (var i = 0; i < 8; i++) rays += '<path d="M0 -20 L0 -32" stroke="#b9b2ff" stroke-width="5.5" stroke-linecap="round" transform="rotate(' + i * 45 + ')"/>' +
+        '<path d="M0 -20 L0 -32" stroke="#ffffff" stroke-width="3" stroke-linecap="round" transform="rotate(' + i * 45 + ')"/>';
+      return '<circle r="26" fill="#dfe4ff" opacity=".55">' + anim("r", "22;30;22", 1.6) + "</circle>" + '<circle r="17" fill="#ffffff" opacity=".8"/>' +
+        "<g>" + spin("0;360", 6) + rays + "</g>" +
+        '<path d="M4 -14 A14 14 0 1 0 4 14 A10 10 0 1 1 4 -14 Z" fill="#fffbe6" stroke="#8a84d6" stroke-width="2" stroke-linejoin="round"/>' +
+        '<g opacity="0">' + anim("opacity", "0;1;0", 1.2) + star(14, -20, 5, "#ffffff", LINE) + "</g>" +
+        '<g opacity="0">' + anim("opacity", "0;1;0", 1.2, 0.6) + star(-16, 18, 4, "#ffffff", LINE) + "</g>";
+    },
+    nature: function () {
+      var L = function (a) { return '<path d="M0 -24 Q9 -16 0 -6 Q-9 -16 0 -24 Z" fill="#5fd66b" ' + LINE + ' transform="rotate(' + a + ')"/><path d="M0 -22 L0 -8" stroke="#2e9c5a" stroke-width="1.5" transform="rotate(' + a + ')"/>'; };
+      return '<circle r="22" fill="#7dff8a" opacity=".35">' + anim("r", "19;26;19", 1.2) + "</circle>" +
+        "<g>" + spin("0;360", 3) + L(0) + L(90) + L(180) + L(270) + "</g>" +
+        '<circle r="7" fill="#c8ffb8" ' + LINE + "/>" +
+        riser('<circle cx="-12" cy="-26" r="2.5" fill="#b8ff9a"/>', -26, 1.4, 0) + riser('<circle cx="11" cy="-30" r="2" fill="#ffffff"/>', -26, 1.4, 0.7);
+    }
+  };
+  function powerHands(kind) { return { hand: both('<g transform="translate(204 300) scale(1.2)">' + POWER[kind]() + "</g>") }; }
+  ITEMS.push(
+    { id: "jak-wings", slot: "jacket", name: "Rainbow wings", price: 40, crop: "0 110 300 300", draw: function () { return { cape: wingsLayer() }; } },
+    { id: "pow-fire",   slot: "hand", name: "Fire power",   price: 30, crop: "40 210 220 140", draw: function () { return powerHands("fire"); } },
+    { id: "pow-water",  slot: "hand", name: "Water power",  price: 30, crop: "40 210 220 140", draw: function () { return powerHands("water"); } },
+    { id: "pow-moon",   slot: "hand", name: "Moon power",   price: 30, crop: "40 210 220 140", draw: function () { return powerHands("moon"); } },
+    { id: "pow-nature", slot: "hand", name: "Nature power", price: 30, crop: "40 210 220 140", draw: function () { return powerHands("nature"); } }
+  );
+
   /* ---------- Drawn stages (2026-12-20): every stage with a picture in STAGE_PICS uses it. Disco gets flickering lights.
      "In my aquarium" (stage-sea) shows a part of the child's own fish tank, with the fish swimming. ---------- */
   function picStage(id) {
@@ -1185,7 +1256,7 @@
 
   /* A small picture of one item, shown on a faint doll. worn = what the doll wears now. */
   function thumb(doll, item, tab, worn) {
-    var crop = CROP_BY_SLOT[item.slot] || tab.crop;
+    var crop = item.crop || CROP_BY_SLOT[item.slot] || tab.crop;
     worn = worn || {};
     var colours = {};
     Object.keys(COLOUR_KEY).forEach(function (k) { if (worn[k]) colours[k] = worn[k]; });
